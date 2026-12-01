@@ -2747,6 +2747,9 @@ function updateCenterRelationSummary(
   branch
 ) {
 
+  ensureCenterRelationSummary();
+
+
   const tamHopValue =
     document.querySelector(
       "#hoverTamHopLine .relation-value"
