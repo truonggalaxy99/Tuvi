@@ -3032,8 +3032,8 @@
         border-radius: 1px;
 
         font-family:
-          Arial,
-          Helvetica,
+          "Be Vietnam Pro",
+          "Segoe UI",
           sans-serif;
 
         font-size: 10px;

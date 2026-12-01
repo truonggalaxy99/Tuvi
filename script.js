@@ -2178,8 +2178,8 @@ function installInnerZodiacStyle() {
       padding: 0 !important;
 
       font-family:
-        Arial,
-        Helvetica,
+        "Be Vietnam Pro",
+        "Segoe UI",
         sans-serif;
 
       font-size: 11px !important;
@@ -2622,8 +2622,8 @@ function installCenterRelationSummaryStyle() {
       z-index: 6;
 
       font-family:
-        Arial,
-        Helvetica,
+        "Be Vietnam Pro",
+        "Segoe UI",
         sans-serif;
 
       font-size: 12px;
