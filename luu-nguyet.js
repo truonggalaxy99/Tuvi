@@ -631,12 +631,26 @@
           "viewYear"
         )
         ?.closest(
-          ".demo-control"
+          ".demo-control, .annual-year-control"
         );
 
 
+    const mount =
+      document.getElementById(
+        "viewControlsMount"
+      )
+      ||
+      document.getElementById(
+        "inputPanel"
+      )
+      ||
+      document.querySelector(
+        ".center-content"
+      );
+
+
     if (
-      yearField
+      yearField?.parentElement
     ) {
 
       yearField.insertAdjacentElement(
@@ -646,15 +660,11 @@
 
     }
 
-    else {
+    else if (mount) {
 
-      document
-        .querySelector(
-          ".center-content"
-        )
-        ?.prepend(
-          field
-        );
+      mount.appendChild(
+        field
+      );
 
     }
 

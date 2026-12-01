@@ -1465,38 +1465,28 @@
     `;
 
 
-    const genderField =
-      document
-        .getElementById(
-          "gender"
-        )
-        ?.closest(
-          ".demo-control, .test-field"
-        );
-
-
-    if (
-      genderField?.parentElement
-    ) {
-
-      genderField.insertAdjacentElement(
-        "afterend",
-        field
+    const mount =
+      document.getElementById(
+        "viewControlsMount"
+      )
+      ||
+      document.getElementById(
+        "inputPanel"
+      )
+      ||
+      document.querySelector(
+        ".center-content"
       );
 
+
+    if (!mount) {
+      return;
     }
 
-    else {
 
-      document
-        .querySelector(
-          ".center-content"
-        )
-        ?.prepend(
-          field
-        );
-
-    }
+    mount.appendChild(
+      field
+    );
 
   }
 

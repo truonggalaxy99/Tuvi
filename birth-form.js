@@ -1919,13 +1919,21 @@
     }
 
 
-    const center =
+    const mount =
+      document.getElementById(
+        "birthFormMount"
+      )
+      ||
+      document.querySelector(
+        ".input-panel"
+      )
+      ||
       document.querySelector(
         ".center-content"
       );
 
 
-    if (!center) {
+    if (!mount) {
       return;
     }
 
@@ -2151,38 +2159,9 @@
     `;
 
 
-    /*
-       QUAN TRỌNG:
-
-       Đặt ngay dưới tiêu đề.
-
-       Không dùng center.insertBefore(viewYearBox)
-       vì Năm xem có thể nằm trong một wrapper khác,
-       khiến browser báo NotFoundError.
-    */
-
-    const title =
-      center.querySelector(
-        "h1"
-      );
-
-
-    if (title) {
-
-      title.insertAdjacentElement(
-        "afterend",
-        box
-      );
-
-    }
-
-    else {
-
-      center.prepend(
-        box
-      );
-
-    }
+    mount.appendChild(
+      box
+    );
 
 
     syncLegacyTimeInput();
