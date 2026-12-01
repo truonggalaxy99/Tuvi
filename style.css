@@ -37,7 +37,7 @@ body {
 
 .workspace {
   --input-w: 290px;
-  --panel-space: 58px;
+  --panel-space: 16px;
 
   width: 100%;
   height: 100%;
@@ -694,7 +694,17 @@ body {
 
   overflow: hidden;
 
-  background: #fffdf7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      ellipse at center,
+      #fffef9 0%,
+      #fff8ea 55%,
+      #f7efdc 100%
+    );
 
   border: 1px solid #333;
 }
@@ -705,64 +715,117 @@ body {
 
   z-index: 2;
 
-  width: min(72%, 280px);
-  max-height: 100%;
+  width: min(78%, 300px);
 
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 
-  padding: 12px 14px;
-
-  overflow-x: hidden;
-  overflow-y: auto;
+  margin: 0;
+  padding: 0;
 
   text-align: center;
-  scrollbar-width: thin;
+}
 
-  /*
-     Nền đặc hơn để chữ không bị đường quan hệ cắt.
-  */
-  background: rgba(255, 253, 247, 0.94);
-  border-radius: 8px;
+
+.center-card {
+  width: 100%;
+
+  padding: 14px 16px 12px;
+
+  border: 1px solid #d7c7a4;
+  border-radius: 12px;
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 252, 245, 0.96),
+      rgba(255, 248, 232, 0.94)
+    );
+
+  box-shadow:
+    0 6px 18px rgba(90, 70, 30, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+
+.center-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+
+.center-meta .cuc-info,
+.center-meta .tuvi-info,
+.center-meta .than-info,
+.center-meta .than-info-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.35;
+  color: #5a4a32;
+}
+
+
+.center-meta .than-info {
+  gap: 8px;
+}
+
+
+.center-meta .cuc-info span,
+.center-meta .tuvi-info span,
+.center-meta .than-info span,
+.center-meta .than-info-row span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: none;
+  color: #8a7350;
+}
+
+
+.center-meta strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1f1a14;
+}
+
+
+.center-divider {
+  width: 56%;
+  height: 1px;
+
+  margin: 10px auto;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      #cbb890,
+      transparent
+    );
+}
+
+
+#centerRelationMount {
+  width: 100%;
 }
 
 
 /* =========================================================
-   17. SVG QUAN HỆ
+   17. SVG QUAN HỆ (đã tắt mũi tên)
 ========================================================= */
 
 #relationSvg {
-  position: absolute;
-
-  inset: 0;
-
-  z-index: 1;
-
-  width: 100%;
-  height: 100%;
-
-  pointer-events: none;
-
-  /*
-     Đường quan hệ gần như ẩn hẳn ở giữa,
-     chỉ nổi rõ gần viền cung.
-  */
-  -webkit-mask-image:
-    radial-gradient(
-      ellipse 78% 78% at center,
-      transparent 0%,
-      transparent 42%,
-      rgba(0, 0, 0, 0.25) 58%,
-      #000 78%
-    );
-
-  mask-image:
-    radial-gradient(
-      ellipse 78% 78% at center,
-      transparent 0%,
-      transparent 42%,
-      rgba(0, 0, 0, 0.25) 58%,
-      #000 78%
-    );
+  display: none;
 }
 
 
@@ -1152,18 +1215,8 @@ body {
 }
 
 
-.cuc-info,
-.tuvi-info,
-.than-info,
-.relation-info {
-  font-size: 11px;
-  line-height: 1.25;
-}
-
-
-.cuc-info,
-.tuvi-info {
-  margin: 2px 0;
+.relation-panel {
+  display: none !important;
 }
 
 
@@ -1219,7 +1272,7 @@ body {
 
   .workspace {
     --input-w: 100%;
-    --panel-space: 52px;
+    --panel-space: 12px;
 
     flex-direction: column;
   }
@@ -1234,7 +1287,7 @@ body {
 
   .chart {
     --chart-max-w: calc(100vw - 16px);
-    --chart-max-h: calc(66dvh - 52px);
+    --chart-max-h: calc(66dvh - 16px);
   }
 
 }
@@ -1248,7 +1301,7 @@ body {
 
 
   .workspace {
-    --panel-space: 52px;
+    --panel-space: 12px;
     gap: 8px;
   }
 
@@ -1269,12 +1322,7 @@ body {
 @media (max-height: 720px) {
 
   .workspace {
-    --panel-space: 46px;
-  }
-
-
-  .relation-panel-title {
-    display: none;
+    --panel-space: 10px;
   }
 
 

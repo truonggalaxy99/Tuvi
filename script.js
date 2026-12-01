@@ -1858,117 +1858,24 @@ function drawRelationLines(
   settings
 ) {
 
+  /*
+     Đã bỏ toàn bộ mũi tên / đường quan hệ
+     (tam phương, nhị hợp, giáp, lục hại, lục phá).
+     Chỉ giữ highlight cung + text tóm tắt.
+  */
+
   const group =
     document.getElementById(
       "relationLines"
     );
 
 
-  if (!group) {
-    return;
-  }
+  if (group) {
 
-
-  group.innerHTML =
-    "";
-
-
-  if (
-    settings.tamPhuong
-  ) {
-
-    drawTamHopTriangle(
-      group,
-      relations.banCung,
-      relations.tamHop[0],
-      relations.tamHop[1]
-    );
-
-
-    drawXungChieuLine(
-      group,
-      relations.banCung,
-      relations.xungChieu
-    );
+    group.innerHTML =
+      "";
 
   }
-
-
-  if (
-    settings.nhiHop
-  ) {
-
-    drawRelation(
-      group,
-      50,
-      50,
-      relations.nhiHop,
-      "relation-line-nhi-hop",
-      "Nhị hợp"
-    );
-
-  }
-
-
-  if (
-    settings.giap
-  ) {
-
-    relations.giapCung
-      .forEach(
-        branch => {
-
-          drawRelation(
-            group,
-            50,
-            50,
-            branch,
-            "relation-line-giap",
-            "Giáp"
-          );
-
-        }
-      );
-
-  }
-
-
-  if (
-    settings.lucHai
-  ) {
-
-    drawRelation(
-      group,
-      50,
-      50,
-      relations.lucHai,
-      "relation-line-luc-hai",
-      "Hại"
-    );
-
-  }
-
-
-  if (
-    settings.lucPha
-  ) {
-
-    drawRelation(
-      group,
-      50,
-      50,
-      relations.lucPha,
-      "relation-line-luc-pha",
-      "Phá"
-    );
-
-  }
-
-
-  /*
-     Mượn đối cung không vẽ.
-     Logic vẫn tồn tại trong getRelations().
-  */
 
 }
 
@@ -2702,10 +2609,9 @@ function installCenterRelationSummaryStyle() {
 
   style.textContent = `
     #centerRelationSummary {
-      width: fit-content;
-      min-width: 320px;
+      width: 100%;
 
-      margin: 12px auto 0;
+      margin: 0;
 
       position: relative;
       z-index: 6;
@@ -2715,11 +2621,11 @@ function installCenterRelationSummaryStyle() {
         Helvetica,
         sans-serif;
 
-      font-size: 14px;
-      line-height: 1.55;
+      font-size: 12px;
+      line-height: 1.45;
 
-      color: #111;
-      text-align: left;
+      color: #222;
+      text-align: center;
     }
 
     #centerRelationSummary
@@ -2728,22 +2634,23 @@ function installCenterRelationSummaryStyle() {
 
       align-items: baseline;
       justify-content: center;
+      flex-wrap: wrap;
 
-      gap: 6px;
+      gap: 4px 6px;
 
-      margin: 2px 0;
-
-      white-space: nowrap;
+      margin: 3px 0;
     }
 
     #centerRelationSummary
     .relation-label {
       font-weight: 700;
+      color: #5a4a32;
     }
 
     #centerRelationSummary
     .relation-value {
-      min-width: 170px;
+      font-weight: 600;
+      color: #111;
     }
   `;
 
@@ -2768,13 +2675,21 @@ function ensureCenterRelationSummary() {
   }
 
 
-  const center =
+  const mount =
+    document.getElementById(
+      "centerRelationMount"
+    )
+    ||
+    document.querySelector(
+      ".center-card"
+    )
+    ||
     document.querySelector(
       ".center-content"
     );
 
 
-  if (!center) {
+  if (!mount) {
     return null;
   }
 
@@ -2814,7 +2729,7 @@ function ensureCenterRelationSummary() {
   `;
 
 
-  center.appendChild(
+  mount.appendChild(
     box
   );
 

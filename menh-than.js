@@ -524,13 +524,15 @@ function renderThanInfo(
 
 
   info.innerHTML = `
-    <span>Thân an tại:</span>
-    <strong>${thanBranch}</strong>
+    <div class="than-info-row">
+      <span>Thân an tại</span>
+      <strong>${thanBranch}</strong>
+    </div>
 
-    &nbsp; | &nbsp;
-
-    <span>Thân cư:</span>
-    <strong>${thanPalace}</strong>
+    <div class="than-info-row">
+      <span>Thân cư</span>
+      <strong>${thanPalace}</strong>
+    </div>
   `;
 
 }

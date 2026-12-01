@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lá Số Tử Vi</title>
-  <link rel="stylesheet" href="style.css?v=20260301h">
+  <link rel="stylesheet" href="style.css?v=20260301i">
 </head>
 
 <body>
@@ -101,108 +101,50 @@
           <div class="palace pos-thin" data-branch="Thìn"></div>
 
 
-          <!-- Trung tâm lá số: chỉ meta + quan hệ -->
+          <!-- Trung tâm lá số -->
           <div class="center">
 
             <svg
               id="relationSvg"
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
+              hidden
             >
-              <defs>
-                <marker
-                  id="arrowHead"
-                  markerWidth="6"
-                  markerHeight="6"
-                  refX="5"
-                  refY="3"
-                  orient="auto"
-                >
-                  <path d="M0,0 L6,3 L0,6 Z"></path>
-                </marker>
-              </defs>
-
               <g id="relationLines"></g>
             </svg>
 
 
             <div class="center-content">
 
-              <div class="cuc-info">
-                <span>Ngũ Hành Cục:</span>
-                <strong id="cucDisplay"></strong>
-              </div>
+              <div class="center-card">
 
+                <div class="center-meta">
 
-              <div class="tuvi-info">
-                <span>Tử Vi an tại:</span>
-                <strong id="tuViPosition"></strong>
-              </div>
+                  <div class="cuc-info">
+                    <span>Ngũ Hành Cục</span>
+                    <strong id="cucDisplay"></strong>
+                  </div>
 
+                  <div class="tuvi-info">
+                    <span>Tử Vi an tại</span>
+                    <strong id="tuViPosition"></strong>
+                  </div>
 
-              <div class="relation-info">
-                <div id="selectedInfo">
-                  Di chuột vào một cung để xem quan hệ
                 </div>
 
+                <div class="center-divider"></div>
+
+                <div id="centerRelationMount"></div>
+
+              </div>
+
+
+              <div class="relation-info" hidden>
+                <div id="selectedInfo"></div>
                 <div id="relationDetails"></div>
               </div>
 
             </div>
-
-          </div>
-
-        </div>
-
-
-        <div class="relation-panel">
-
-          <div class="relation-panel-title">
-            QUAN HỆ CUNG
-          </div>
-
-          <div class="relation-options">
-
-            <label>
-              <input
-                type="checkbox"
-                id="showTamPhuong"
-                checked
-              >
-              Tam phương tứ chính
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                id="showNhiHop"
-              >
-              Nhị hợp
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                id="showGiap"
-              >
-              Giáp cung
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                id="showLucHai"
-              >
-              Lục hại
-            </label>
-
-            <label>
-              <input
-                type="checkbox"
-                id="showLucPha"
-              >
-              Lục phá
-            </label>
 
           </div>
 
@@ -216,17 +158,17 @@
 
 
   <!-- Engine -->
-  <script src="script.js?v=20260301h"></script>
-  <script src="palace-meta.js?v=20260301h"></script>
-  <script src="menh-than.js?v=20260301h"></script>
-  <script src="dai-van.js?v=20260301h"></script>
-  <script src="stars.js?v=20260301h"></script>
-  <script src="luu-nien.js?v=20260301h"></script>
-  <script src="luu-nguyet.js?v=20260301h"></script>
-  <script src="birth-form.js?v=20260301h"></script>
+  <script src="script.js?v=20260301i"></script>
+  <script src="palace-meta.js?v=20260301i"></script>
+  <script src="menh-than.js?v=20260301i"></script>
+  <script src="dai-van.js?v=20260301i"></script>
+  <script src="stars.js?v=20260301i"></script>
+  <script src="luu-nien.js?v=20260301i"></script>
+  <script src="luu-nguyet.js?v=20260301i"></script>
+  <script src="birth-form.js?v=20260301i"></script>
 
   <!-- Để cuối vì cần sửa footer sau khi các engine khác render -->
-  <script src="van-footer.js?v=20260301h"></script>
+  <script src="van-footer.js?v=20260301i"></script>
 
 </body>
 
