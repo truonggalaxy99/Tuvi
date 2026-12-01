@@ -50,7 +50,7 @@ body {
      Vừa khung màn hình:
      lấy min(giới hạn ngang, giới hạn dọc theo tỉ lệ).
   */
-  --panel-space: 56px;
+  --panel-space: 68px;
   --chart-max-h: calc(100dvh - var(--panel-space));
 
   width: min(
@@ -1067,14 +1067,13 @@ body {
 @media (max-height: 860px) {
 
   .page {
-    --panel-space: 50px;
     padding: 4px 6px;
     gap: 4px;
   }
 
 
   .chart {
-    --panel-space: 50px;
+    --panel-space: 62px;
   }
 
 
@@ -1098,8 +1097,8 @@ body {
 
 @media (max-height: 720px) {
 
-  .page {
-    --panel-space: 44px;
+  .chart {
+    --panel-space: 54px;
   }
 
 
