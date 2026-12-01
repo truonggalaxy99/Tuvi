@@ -1,0 +1,955 @@
+/* =========================================================
+   LUU-NGUYET.JS
+
+   NHIỆM VỤ:
+   - Tính Tiểu Hạn năm xem
+   - An Th.1 → Th.12
+   - Hiển thị Th.x ở góc phải cung
+   - Chọn "Tháng xem"
+   - Lưu state cho engine luận giải
+
+   Chạy sau luu-nien.js
+========================================================= */
+
+(() => {
+  "use strict";
+
+
+  /* =====================================================
+     1. 12 ĐỊA CHI
+  ===================================================== */
+
+  const BRANCHES = [
+    "Tý",
+    "Sửu",
+    "Dần",
+    "Mão",
+    "Thìn",
+    "Tỵ",
+    "Ngọ",
+    "Mùi",
+    "Thân",
+    "Dậu",
+    "Tuất",
+    "Hợi"
+  ];
+
+
+  /* =====================================================
+     2. KHỞI TIỂU HẠN THEO CHI NĂM SINH
+  ===================================================== */
+
+  const TIEU_HAN_START = {
+
+    Dần: "Thìn",
+    Ngọ: "Thìn",
+    Tuất: "Thìn",
+
+    Thân: "Tuất",
+    Tý: "Tuất",
+    Thìn: "Tuất",
+
+    Tỵ: "Mùi",
+    Dậu: "Mùi",
+    Sửu: "Mùi",
+
+    Hợi: "Sửu",
+    Mão: "Sửu",
+    Mùi: "Sửu"
+
+  };
+
+
+  /* =====================================================
+     3. HELPERS
+  ===================================================== */
+
+  function mod12(number) {
+
+    return (
+      (number % 12) +
+      12
+    ) % 12;
+
+  }
+
+
+  function moveBranch(
+    start,
+    steps
+  ) {
+
+    const index =
+      BRANCHES.indexOf(
+        start
+      );
+
+
+    return index < 0
+      ? ""
+      : BRANCHES[
+          mod12(
+            index + steps
+          )
+        ];
+
+  }
+
+
+  function getValue(
+    id,
+    fallback = ""
+  ) {
+
+    const value =
+      document
+        .getElementById(id)
+        ?.value;
+
+
+    return value !== undefined &&
+           value !== ""
+      ? value
+      : fallback;
+
+  }
+
+
+  /* =====================================================
+     4. CHI NĂM XEM
+  ===================================================== */
+
+  function getViewYearBranch() {
+
+    const year =
+      Number(
+        getValue(
+          "viewYear"
+        )
+      );
+
+
+    if (
+      !Number.isFinite(year)
+    ) {
+
+      return "";
+    }
+
+
+    /*
+       Ưu tiên engine Lưu Niên.
+    */
+
+    const canChi =
+      window
+        .LuuNienEngine
+        ?.getYearCanChi
+        ?.(year);
+
+
+    if (
+      canChi?.branch
+    ) {
+
+      return canChi.branch;
+
+    }
+
+
+    /*
+       Fallback:
+       năm 4 = Giáp Tý theo phép tính Can Chi.
+    */
+
+    return BRANCHES[
+      mod12(
+        year - 4
+      )
+    ];
+
+  }
+
+
+  /* =====================================================
+     5. TIỂU HẠN NĂM XEM
+
+     Nam → thuận
+     Nữ  → nghịch
+  ===================================================== */
+
+  function getTieuHanBranch() {
+
+    const birthBranch =
+      getValue(
+        "yearBranch"
+      );
+
+
+    const gender =
+      getValue(
+        "gender",
+        "Nam"
+      );
+
+
+    const viewBranch =
+      getViewYearBranch();
+
+
+    const start =
+      TIEU_HAN_START[
+        birthBranch
+      ];
+
+
+    if (
+      !birthBranch ||
+      !viewBranch ||
+      !start
+    ) {
+
+      return "";
+    }
+
+
+    const birthIndex =
+      BRANCHES.indexOf(
+        birthBranch
+      );
+
+
+    const viewIndex =
+      BRANCHES.indexOf(
+        viewBranch
+      );
+
+
+    if (
+      birthIndex < 0 ||
+      viewIndex < 0
+    ) {
+
+      return "";
+    }
+
+
+    const yearOffset =
+      mod12(
+        viewIndex -
+        birthIndex
+      );
+
+
+    const direction =
+      gender === "Nữ"
+        ? -1
+        : 1;
+
+
+    return moveBranch(
+      start,
+      yearOffset *
+      direction
+    );
+
+  }
+
+
+  /* =====================================================
+     6. VỊ TRÍ THÁNG 1
+
+     Tiểu Hạn
+       ↓ nghịch đến tháng sinh
+       ↓ thuận đến giờ sinh
+       = Tháng 1
+  ===================================================== */
+
+  function getFirstMonthBranch() {
+
+    const tieuHan =
+      getTieuHanBranch();
+
+
+    const lunarMonth =
+      Number(
+        getValue(
+          "lunarMonth"
+        )
+      );
+
+
+    const birthHour =
+      getValue(
+        "birthHour"
+      );
+
+
+    const hourIndex =
+      BRANCHES.indexOf(
+        birthHour
+      );
+
+
+    if (
+      !tieuHan ||
+      !Number.isInteger(lunarMonth) ||
+      lunarMonth < 1 ||
+      lunarMonth > 12 ||
+      hourIndex < 0
+    ) {
+
+      return "";
+    }
+
+
+    const birthMonthPosition =
+      moveBranch(
+        tieuHan,
+        -(lunarMonth - 1)
+      );
+
+
+    return moveBranch(
+      birthMonthPosition,
+      hourIndex
+    );
+
+  }
+
+
+  /* =====================================================
+     7. TÍNH TH.1 → TH.12
+  ===================================================== */
+
+  function calculateLuuNguyet() {
+
+    const tieuHanBranch =
+      getTieuHanBranch();
+
+
+    const firstMonthBranch =
+      getFirstMonthBranch();
+
+
+    const monthToBranch = {};
+    const branchToMonth = {};
+
+
+    if (
+      firstMonthBranch
+    ) {
+
+      for (
+        let month = 1;
+        month <= 12;
+        month++
+      ) {
+
+        const branch =
+          moveBranch(
+            firstMonthBranch,
+            month - 1
+          );
+
+
+        monthToBranch[
+          month
+        ] =
+          branch;
+
+
+        branchToMonth[
+          branch
+        ] =
+          month;
+
+      }
+
+    }
+
+
+    return {
+      tieuHanBranch,
+      firstMonthBranch,
+      monthToBranch,
+      branchToMonth,
+
+      selectedMonth: 1,
+      selectedBranch: "",
+      selectedPalace: ""
+    };
+
+  }
+
+
+  /* =====================================================
+     8. HIỂN THỊ TH.x
+  ===================================================== */
+
+  function renderMonthLabels(
+    state
+  ) {
+
+    document
+      .querySelectorAll(
+        ".palace-month"
+      )
+      .forEach(
+        element =>
+          element.remove()
+      );
+
+
+    document
+      .querySelectorAll(
+        ".palace[data-branch]"
+      )
+      .forEach(
+        palace => {
+
+          const branch =
+            palace.dataset.branch;
+
+
+          const month =
+            state
+              .branchToMonth[
+                branch
+              ];
+
+
+          if (!month) {
+            return;
+          }
+
+
+          const body =
+            palace.querySelector(
+              ".palace-body"
+            );
+
+
+          if (!body) {
+            return;
+          }
+
+
+          const label =
+            document.createElement(
+              "div"
+            );
+
+
+          label.className =
+            "palace-month";
+
+
+          label.dataset.month =
+            String(month);
+
+
+          label.dataset.branch =
+            branch;
+
+
+          label.textContent =
+            `Th.${month}`;
+
+
+          body.appendChild(
+            label
+          );
+
+        }
+      );
+
+
+    updateSelectedMonth(
+      state
+    );
+
+  }
+
+
+  /* =====================================================
+     9. THÁNG ĐANG XEM
+  ===================================================== */
+
+  function updateSelectedMonth(
+    state
+  ) {
+
+    const selectedMonth =
+      Number(
+        getValue(
+          "viewMonth",
+          1
+        )
+      );
+
+
+    const selectedBranch =
+      state
+        .monthToBranch[
+          selectedMonth
+        ]
+      || "";
+
+
+    const selectedPalace =
+      selectedBranch
+
+        ? (
+            typeof palaceByBranch !==
+            "undefined"
+
+              ? palaceByBranch[
+                  selectedBranch
+                ] || ""
+
+              : ""
+          )
+
+        : "";
+
+
+    document
+      .querySelectorAll(
+        ".palace-month"
+      )
+      .forEach(
+        label => {
+
+          label.classList.toggle(
+            "active-month",
+
+            Number(
+              label.dataset.month
+            ) ===
+            selectedMonth
+          );
+
+        }
+      );
+
+
+    const info =
+      document.getElementById(
+        "viewMonthInfo"
+      );
+
+
+    if (info) {
+
+      info.textContent =
+        selectedBranch
+          ? `→ ${selectedPalace} (${selectedBranch})`
+          : "";
+
+    }
+
+
+    state.selectedMonth =
+      selectedMonth;
+
+
+    state.selectedBranch =
+      selectedBranch;
+
+
+    state.selectedPalace =
+      selectedPalace;
+
+  }
+
+
+  /* =====================================================
+     10. TẠO CONTROL THÁNG XEM
+  ===================================================== */
+
+  function createMonthSelect() {
+
+    if (
+      document.getElementById(
+        "viewMonth"
+      )
+    ) {
+
+      return;
+    }
+
+
+    const field =
+      document.createElement(
+        "div"
+      );
+
+
+    field.className =
+      "demo-control";
+
+
+    field.innerHTML = `
+      <label for="viewMonth">
+        Tháng xem:
+      </label>
+
+      <select id="viewMonth">
+
+        ${Array
+          .from(
+            { length: 12 },
+            (_, index) => {
+
+              const month =
+                index + 1;
+
+
+              return `
+                <option value="${month}">
+                  Tháng ${month}
+                </option>
+              `;
+
+            }
+          )
+          .join("")}
+
+      </select>
+
+      <span
+        id="viewMonthInfo"
+        class="view-month-info"
+      ></span>
+    `;
+
+
+    const yearField =
+      document
+        .getElementById(
+          "viewYear"
+        )
+        ?.closest(
+          ".demo-control"
+        );
+
+
+    if (
+      yearField
+    ) {
+
+      yearField.insertAdjacentElement(
+        "afterend",
+        field
+      );
+
+    }
+
+    else {
+
+      document
+        .querySelector(
+          ".center-content"
+        )
+        ?.prepend(
+          field
+        );
+
+    }
+
+  }
+
+
+  /* =====================================================
+     11. CSS
+
+     Sau khi dọn hết project,
+     phần này có thể chuyển sang style.css.
+  ===================================================== */
+
+  function ensureStyle() {
+
+    if (
+      document.getElementById(
+        "luu-nguyet-style"
+      )
+    ) {
+
+      return;
+    }
+
+
+    const style =
+      document.createElement(
+        "style"
+      );
+
+
+    style.id =
+      "luu-nguyet-style";
+
+
+    style.textContent = `
+
+      .palace-month {
+        position: absolute;
+
+        top: 1px;
+        right: 0;
+
+        z-index: 4;
+
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 1.15;
+
+        color: #111;
+
+        white-space: nowrap;
+      }
+
+      .palace-month.active-month {
+        font-weight: 800;
+        text-decoration: underline;
+      }
+
+      .view-month-info {
+        min-width: 120px;
+
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      @media (max-width: 800px) {
+
+        .palace-month {
+          font-size: 8px;
+        }
+
+        .view-month-info {
+          min-width: 80px;
+          font-size: 9px;
+        }
+
+      }
+
+    `;
+
+
+    document.head.appendChild(
+      style
+    );
+
+  }
+
+
+  /* =====================================================
+     12. REFRESH TOÀN BỘ
+  ===================================================== */
+
+  let refreshTimer = null;
+
+
+  function refreshLuuNguyet() {
+
+    clearTimeout(
+      refreshTimer
+    );
+
+
+    refreshTimer =
+      setTimeout(
+        refreshLuuNguyetNow,
+        40
+      );
+
+  }
+
+
+  function refreshLuuNguyetNow() {
+
+    const state =
+      calculateLuuNguyet();
+
+
+    window.luuNguyetState =
+      state;
+
+
+    renderMonthLabels(
+      state
+    );
+
+
+    document.dispatchEvent(
+      new CustomEvent(
+        "tuvi:monthly-updated",
+        {
+          detail:
+            state
+        }
+      )
+    );
+
+
+    console.info(
+      "[Lưu Nguyệt]",
+      "Tiểu Hạn:",
+      state.tieuHanBranch,
+      "| Th.1:",
+      state.firstMonthBranch
+    );
+
+  }
+
+
+  /* =====================================================
+     13. CHỈ ĐỔI THÁNG XEM
+  ===================================================== */
+
+  function refreshSelectedMonthOnly() {
+
+    const state =
+      window.luuNguyetState;
+
+
+    if (!state) {
+
+      refreshLuuNguyet();
+
+      return;
+    }
+
+
+    updateSelectedMonth(
+      state
+    );
+
+
+    document.dispatchEvent(
+      new CustomEvent(
+        "tuvi:monthly-selected",
+        {
+          detail:
+            state
+        }
+      )
+    );
+
+  }
+
+
+  /* =====================================================
+     14. EVENTS
+
+     Không bind lại:
+     - viewYear
+     - yearBranch
+     - gender
+     - lunarMonth
+     - birthHour
+     - tuvi94:updated
+
+     Vì mọi thay đổi đó cuối cùng đều làm
+     Lưu Niên phát tuvi:annual-updated.
+
+     → Lưu Nguyệt chỉ cần nghe 1 đầu mối.
+  ===================================================== */
+
+  function bindEvents() {
+
+    document
+      .getElementById(
+        "viewMonth"
+      )
+      ?.addEventListener(
+        "change",
+        refreshSelectedMonthOnly
+      );
+
+
+    document.addEventListener(
+      "tuvi:annual-updated",
+      refreshLuuNguyet
+    );
+
+
+    /*
+       Nghe thêm birth-updated để tránh lệch
+       nhãn tháng khi lập lá số lần đầu.
+    */
+
+    document.addEventListener(
+      "tuvi:birth-updated",
+      refreshLuuNguyet
+    );
+
+  }
+
+
+  /* =====================================================
+     15. INIT
+  ===================================================== */
+
+  function init() {
+
+    ensureStyle();
+
+    createMonthSelect();
+
+    bindEvents();
+
+    refreshLuuNguyetNow();
+
+  }
+
+
+  if (
+    document.readyState ===
+    "loading"
+  ) {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      init,
+      {
+        once: true
+      }
+    );
+
+  }
+
+  else {
+
+    init();
+
+  }
+
+
+  /* =====================================================
+     16. API
+  ===================================================== */
+
+  window.LuuNguyetEngine = {
+
+    calculate:
+      calculateLuuNguyet,
+
+    refresh:
+      refreshLuuNguyet,
+
+    getTieuHan:
+      getTieuHanBranch,
+
+    getFirstMonth:
+      getFirstMonthBranch,
+
+    getState:
+      () =>
+        window.luuNguyetState
+        || null
+
+  };
+
+})();
