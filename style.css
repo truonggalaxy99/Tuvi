@@ -12,15 +12,32 @@
   box-sizing: border-box;
 }
 
+html,
 body {
+  height: 100%;
   margin: 0;
+  overflow: hidden;
+}
+
+body {
   background: #eeeeee;
   font-family: Arial, Helvetica, sans-serif;
 }
 
 .page {
   width: 100%;
-  padding: 10px 10px 30px;
+  height: 100dvh;
+  max-height: 100dvh;
+
+  padding: 6px 8px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+
+  overflow: hidden;
 }
 
 
@@ -29,8 +46,25 @@ body {
 ========================================================= */
 
 .chart {
-  width: min(1050px, calc(100vw - 20px));
-  aspect-ratio: 4 / 5.15;
+  /*
+     Vừa khung màn hình:
+     lấy min(giới hạn ngang, giới hạn dọc theo tỉ lệ).
+  */
+  --panel-space: 56px;
+  --chart-max-h: calc(100dvh - var(--panel-space));
+
+  width: min(
+    980px,
+    calc(100vw - 16px),
+    calc(var(--chart-max-h) * 4 / 5.05)
+  );
+
+  height: min(
+    var(--chart-max-h),
+    calc(
+      min(980px, calc(100vw - 16px)) * 5.05 / 4
+    )
+  );
 
   margin: 0 auto;
 
@@ -41,6 +75,8 @@ body {
   background: #fffaf0;
 
   border: 2px solid #222;
+
+  flex: 0 1 auto;
 }
 
 
@@ -118,7 +154,7 @@ body {
 
   overflow: hidden;
 
-  padding: 5px;
+  padding: 3px;
 
   background: #fffaf0;
 
@@ -142,12 +178,12 @@ body {
 ========================================================= */
 
 .palace-header {
-  min-height: 18px;
+  min-height: 14px;
 
   display: grid;
-  grid-template-columns: 42px 1fr 30px;
+  grid-template-columns: 36px 1fr 26px;
 
-  gap: 2px;
+  gap: 1px;
 
   align-items: center;
 
@@ -156,7 +192,7 @@ body {
 
 
 .branch-name {
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
 
   white-space: nowrap;
@@ -169,9 +205,9 @@ body {
   align-items: center;
   justify-content: center;
 
-  gap: 5px;
+  gap: 4px;
 
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 700;
 
   text-align: center;
@@ -181,7 +217,7 @@ body {
 
 
 .palace-age {
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
 
   text-align: right;
@@ -224,9 +260,9 @@ body {
 
 
 .than-info {
-  margin: 4px 0;
+  margin: 2px 0;
 
-  font-size: 13px;
+  font-size: 11px;
 }
 
 
@@ -261,7 +297,7 @@ body {
 
   z-index: 2;
 
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 700;
 
   line-height: 1.15;
@@ -281,10 +317,10 @@ body {
 
 .main-stars {
   width: 100%;
-  min-height: 36px;
+  min-height: 28px;
 
   margin: 0;
-  padding: 0 42px;
+  padding: 0 28px;
 
   display: flex;
 
@@ -300,13 +336,13 @@ body {
 .main-star-item {
   width: 100%;
 
-  margin: 1px 0;
+  margin: 0;
   padding: 0;
 
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 700;
 
-  line-height: 1.15;
+  line-height: 1.12;
 
   text-align: center;
 
@@ -321,10 +357,10 @@ body {
 .aux-stars,
 .secondary-stars,
 .minor-stars {
-  font-size: 11px;
+  font-size: 9px;
   font-weight: 400;
 
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 
@@ -345,9 +381,9 @@ body {
 .stars94.stars94-split {
   width: 100%;
 
-  margin-top: 3px;
+  margin-top: 2px;
 
-  padding: 0 2px 20px;
+  padding: 0 2px 16px;
 
   display: grid;
 
@@ -355,13 +391,13 @@ body {
     minmax(0, 1fr)
     minmax(0, 1fr);
 
-  column-gap: 8px;
+  column-gap: 5px;
 
   align-items: start;
 
-  font-size: 11px;
+  font-size: 9px;
 
-  line-height: 1.25;
+  line-height: 1.18;
 
   text-align: left;
 }
@@ -394,9 +430,9 @@ body {
   margin: 0;
   padding: 0;
 
-  font-size: 11px;
+  font-size: 9px;
 
-  line-height: 1.25;
+  line-height: 1.18;
 
   text-align: left;
 
@@ -458,9 +494,9 @@ body {
 .palace-footer {
   position: absolute;
 
-  left: 5px;
-  right: 5px;
-  bottom: 4px;
+  left: 3px;
+  right: 3px;
+  bottom: 2px;
 
   display: grid;
 
@@ -468,7 +504,7 @@ body {
 
   align-items: center;
 
-  font-size: 10px;
+  font-size: 8px;
   font-weight: 400;
 
   line-height: 1;
@@ -562,13 +598,13 @@ body {
 
   z-index: 2;
 
-  width: 78%;
+  width: min(92%, 420px);
   max-height: 100%;
 
   margin: 0 auto;
 
-  padding-top: 4%;
-  padding-bottom: 6px;
+  padding-top: 2%;
+  padding-bottom: 4px;
 
   overflow-x: hidden;
   overflow-y: auto;
@@ -579,9 +615,9 @@ body {
 
 
 .center h1 {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
 
-  font-size: clamp(18px, 2.2vw, 30px);
+  font-size: clamp(14px, 1.6vw, 22px);
 }
 
 
@@ -811,31 +847,33 @@ body {
 ========================================================= */
 
 .relation-panel {
-  width: min(760px, calc(100vw - 30px));
+  width: min(760px, calc(100vw - 16px));
 
-  margin: 14px auto 0;
+  flex: 0 0 auto;
 
-  padding: 10px 16px 13px;
+  margin: 0;
+
+  padding: 5px 10px 6px;
 
   background: #fffdf7;
 
   border: 1px solid #c8c1b5;
-  border-radius: 12px;
+  border-radius: 8px;
 
   box-shadow:
-    0 3px 10px rgba(0, 0, 0, 0.08);
+    0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 
 .relation-panel-title {
-  margin-bottom: 9px;
+  margin-bottom: 4px;
 
   text-align: center;
 
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
 
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
 }
 
 
@@ -847,9 +885,9 @@ body {
   align-items: center;
   justify-content: center;
 
-  gap: 9px 20px;
+  gap: 4px 12px;
 
-  font-size: 12px;
+  font-size: 11px;
 }
 
 
@@ -978,8 +1016,106 @@ body {
 
 }
 .center h1 small {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
   font-style: italic;
   color: #777;
+}
+
+
+.cuc-info,
+.tuvi-info,
+.than-info,
+.relation-info {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+
+.cuc-info,
+.tuvi-info {
+  margin: 2px 0;
+}
+
+
+.birth-main-form {
+  margin: 2px auto 4px !important;
+  padding: 6px 8px !important;
+}
+
+
+.birth-form-title {
+  margin: 0 0 4px !important;
+  font-size: 12px !important;
+}
+
+
+.birth-submit {
+  margin: 4px auto 0 !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+}
+
+
+.birth-result {
+  margin-top: 4px !important;
+  padding-top: 4px !important;
+  font-size: 11px !important;
+}
+
+
+@media (max-height: 860px) {
+
+  .page {
+    --panel-space: 50px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+
+  .chart {
+    --panel-space: 50px;
+  }
+
+
+  .center h1 {
+    font-size: clamp(13px, 1.4vw, 18px);
+  }
+
+
+  .main-star-item {
+    font-size: 10px;
+  }
+
+
+  .stars94.stars94-split,
+  .stars94-split .star94-item {
+    font-size: 8px;
+  }
+
+}
+
+
+@media (max-height: 720px) {
+
+  .page {
+    --panel-space: 44px;
+  }
+
+
+  .relation-panel-title {
+    display: none;
+  }
+
+
+  .palace-name {
+    font-size: 10px;
+  }
+
+
+  .main-stars {
+    min-height: 22px;
+    padding: 0 22px;
+  }
+
 }
