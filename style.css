@@ -705,19 +705,24 @@ body {
 
   z-index: 2;
 
-  width: min(88%, 360px);
+  width: min(72%, 280px);
   max-height: 100%;
 
   margin: 0 auto;
 
-  padding-top: 18%;
-  padding-bottom: 8px;
+  padding: 12px 14px;
 
   overflow-x: hidden;
   overflow-y: auto;
 
   text-align: center;
   scrollbar-width: thin;
+
+  /*
+     Nền đặc hơn để chữ không bị đường quan hệ cắt.
+  */
+  background: rgba(255, 253, 247, 0.94);
+  border-radius: 8px;
 }
 
 
@@ -736,6 +741,28 @@ body {
   height: 100%;
 
   pointer-events: none;
+
+  /*
+     Đường quan hệ gần như ẩn hẳn ở giữa,
+     chỉ nổi rõ gần viền cung.
+  */
+  -webkit-mask-image:
+    radial-gradient(
+      ellipse 78% 78% at center,
+      transparent 0%,
+      transparent 42%,
+      rgba(0, 0, 0, 0.25) 58%,
+      #000 78%
+    );
+
+  mask-image:
+    radial-gradient(
+      ellipse 78% 78% at center,
+      transparent 0%,
+      transparent 42%,
+      rgba(0, 0, 0, 0.25) 58%,
+      #000 78%
+    );
 }
 
 
@@ -744,8 +771,9 @@ body {
 .relation-line-tam-hop {
   fill: none;
 
-  stroke: #d40000;
-  stroke-width: 0.35;
+  stroke: #c62828;
+  stroke-width: 0.26;
+  stroke-opacity: 0.42;
 
   stroke-dasharray: none;
 
@@ -762,8 +790,9 @@ body {
 .relation-line-xung {
   fill: none;
 
-  stroke: #111111;
-  stroke-width: 0.3;
+  stroke: #444444;
+  stroke-width: 0.24;
+  stroke-opacity: 0.45;
 
   stroke-dasharray: 2.5 2;
 
