@@ -1945,7 +1945,12 @@ function clearRelations() {
   }
 
 
-  updateCenterRelationSummary("");
+  updateCenterRelationSummary(
+    document.getElementById(
+      "menhBranch"
+    )?.value
+    || ""
+  );
 
 }
 
