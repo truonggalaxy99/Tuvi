@@ -7,6 +7,14 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=60" }
       ]
+    },
+    {
+      "source": "/thu-vien/(.*).pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Cache-Control", "value": "public, max-age=86400" },
+        { "key": "Content-Disposition", "value": "inline" }
+      ]
     }
   ]
 }

@@ -3801,9 +3801,20 @@
         &&
         mount.parentElement !== chartColumnExisting
       ) {
-        chartColumnExisting.appendChild(
-          mount
-        );
+        const promo =
+          document.getElementById(
+            "chartBottomPromo"
+          );
+        if (promo) {
+          chartColumnExisting.insertBefore(
+            mount,
+            promo
+          );
+        } else {
+          chartColumnExisting.appendChild(
+            mount
+          );
+        }
       }
       return mount;
     }
@@ -3845,9 +3856,20 @@
 
 
     if (chartColumn) {
-      chartColumn.appendChild(
-        mount
-      );
+      const promo =
+        document.getElementById(
+          "chartBottomPromo"
+        );
+      if (promo) {
+        chartColumn.insertBefore(
+          mount,
+          promo
+        );
+      } else {
+        chartColumn.appendChild(
+          mount
+        );
+      }
     }
 
     else {

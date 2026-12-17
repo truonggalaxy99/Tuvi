@@ -1,6 +1,9 @@
 docs/
 docs/**
 *.pdf
+!thu-vien/
+!thu-vien/**
+!thu-vien/*.pdf
 *.png
 !assets/ngoc-ty.png
 _npa1953-preview/

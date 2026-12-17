@@ -20,8 +20,20 @@ Nếu `alter publication` báo đã có bảng `chat_messages`, bỏ qua dòng �
    - **Allow new users to sign up**: bật
    - **Confirm email**: **TẮT**
 2. Providers → **Email**: bật + bật **Magic links and email OTP**
-3. **URL Configuration** → Site URL = `https://tuvi-plum.vercel.app`
-4. **Bắt buộc để nhận mã 6 số** — Authentication → **Emails** (hoặc Email Templates) → template **Magic Link** đổi thành:
+3. **URL Configuration**
+   - Site URL = `https://tuvi-plum.vercel.app`
+   - Redirect URLs thêm: `https://tuvi-plum.vercel.app/**` (và `http://localhost:5500/**` nếu test local)
+4. **Google (khuyến nghị — không cần domain email)**
+   1. [Google Cloud Console](https://console.cloud.google.com/) → tạo project (hoặc chọn sẵn)
+   2. **APIs & Services** → **OAuth consent screen** → External → điền app name `Tử Vi` + email hỗ trợ → Save
+   3. **Credentials** → **Create credentials** → **OAuth client ID** → Application type **Web application**
+   4. Authorized JavaScript origins: `https://tuvi-plum.vercel.app` (+ `http://localhost:5500` nếu cần)
+   5. Authorized redirect URIs (bắt buộc đúng callback Supabase):
+      `https://esiogvfperbwmxwvkaoy.supabase.co/auth/v1/callback`
+   6. Copy **Client ID** + **Client Secret**
+   7. Supabase → Authentication → Providers → **Google** → Enable → dán Client ID/Secret → Save
+   8. App: nút **Đăng nhập bằng Google** → chọn tài khoản → về lại site đã login
+5. **Bắt buộc để nhận mã 6 số (email OTP — tùy chọn nếu đã có Google)** — Authentication → **Emails** (hoặc Email Templates) → template **Magic Link** đổi thành:
 
 ```html
 <h2>Mã đăng nhập Tử Vi</h2>
@@ -31,12 +43,23 @@ Nếu `alter publication` báo đã có bảng `chat_messages`, bỏ qua dòng �
 
 (Không dùng `{{ .ConfirmationURL }}` nếu muốn OTP thay vì link.)
 
-5. Nếu từng gặp `Database error saving new user`: chạy `docs/supabase-forum-v5b-fix-auth-trigger.sql`
-6. Nếu chat báo `infinite recursion`: chạy `docs/supabase-forum-v5c-fix-rls-recursion.sql`
-7. Chạy `docs/supabase-forum-v6-delete-room-saved-charts.sql` (xóa nhóm + lưu lá số + siết thu hồi)
-8. Chạy `docs/supabase-forum-v7-site-presence.sql` (đếm truy cập + đang online góc dưới trái)
-9. App → Chat → Đăng nhập → nhập email → **Gửi mã 6 số** → nhập mã → Xác nhận
-10. Sau login: **＋** tạo nhóm, **🔑** vào bằng mã, **🗑** xóa nhóm (chủ), **Lưu vào tài khoản** / **Lá đã lưu**
+6. Nếu từng gặp `Database error saving new user`: chạy `docs/supabase-forum-v5b-fix-auth-trigger.sql`
+7. Nếu chat báo `infinite recursion`: chạy `docs/supabase-forum-v5c-fix-rls-recursion.sql`
+8. Chạy `docs/supabase-forum-v6-delete-room-saved-charts.sql` (xóa nhóm + lưu lá số + siết thu hồi)
+9. Chạy `docs/supabase-forum-v7-site-presence.sql` (đếm truy cập + đang online góc dưới trái)
+10. App → **Đăng nhập bằng Google** (hoặc email → **Gửi mã 6 số** → nhập mã)
+11. Sau login: **＋** tạo nhóm, **🔑** vào bằng mã, **🗑** xóa nhóm (chủ), **Lưu vào tài khoản** / **Lá đã lưu**
+
+### Nếu báo `Error sending magic link email`
+Mail mặc định của Supabase (free) hay bị chặn / hết hạn mức. Nên gắn SMTP riêng:
+
+1. Tạo API key tại [Resend](https://resend.com) (hoặc SMTP khác)
+2. Supabase → **Project Settings** → **Authentication** → **SMTP Settings** → bật Custom SMTP
+3. Host `smtp.resend.com`, port `465` (SSL) hoặc `587`, user `resend`, password = API key Resend
+4. Sender email phải là domain đã verify trên Resend (hoặc dùng địa chỉ test của Resend lúc đầu)
+5. Thử lại **Gửi mã 6 số** trên app
+
+Cũng kiểm tra: Providers → Email bật; template Magic Link có `{{ .Token }}`; Site URL đúng `https://tuvi-plum.vercel.app`.
 
 ## 3. Dán key vào app
 1. Project Settings → API

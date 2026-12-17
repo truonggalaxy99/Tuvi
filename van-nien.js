@@ -365,11 +365,27 @@
 
   function closeModal() {
     const modal = document.getElementById("vanNienModal");
-    if (!modal) return;
-    modal.hidden = true;
-    modal.setAttribute("aria-hidden", "true");
+    if (!modal || modal.hidden) return;
+
+    modal.classList.remove("is-visible");
     document.body.classList.remove("is-van-nien-modal");
     document.removeEventListener("keydown", onModalKeydown);
+
+    const finish = () => {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+    };
+
+    try {
+      if (
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        finish();
+        return;
+      }
+    } catch (_) {}
+
+    window.setTimeout(finish, 280);
   }
 
   function onModalKeydown(event) {
@@ -391,8 +407,14 @@
     document.body.classList.add("is-van-nien-modal");
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
+    modal.classList.remove("is-visible");
     paintRoot(body);
     document.addEventListener("keydown", onModalKeydown);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        modal.classList.add("is-visible");
+      });
+    });
     modal.querySelector(".van-nien-modal-close")?.focus();
   }
 
@@ -418,10 +440,106 @@
     syncGateToday();
   }
 
+  const HOUR_RANGES = [
+    "23h–1h", "1h–3h", "3h–5h", "5h–7h",
+    "7h–9h", "9h–11h", "11h–13h", "13h–15h",
+    "15h–17h", "17h–19h", "19h–21h", "21h–23h"
+  ];
+
+  /* Giờ hoàng đạo theo chi ngày */
+  function hoangGioByDayChi(chi) {
+    const groupA = [0, 3, 6, 9]; /* Tý Mão Ngọ Dậu */
+    const hours = groupA.includes(chi)
+      ? [0, 1, 3, 6, 8, 9]
+      : [2, 3, 5, 8, 10, 11];
+    return hours.map((i) => `${BRANCHES[i]} (${HOUR_RANGES[i]})`).join(", ");
+  }
+
+  let miniDate = null;
+  let miniRoot = null;
+
+  function shiftMini(days) {
+    if (!miniDate) miniDate = new Date();
+    miniDate = new Date(
+      miniDate.getFullYear(),
+      miniDate.getMonth(),
+      miniDate.getDate() + days
+    );
+    paintMini();
+  }
+
+  function paintMini() {
+    if (!miniRoot) return;
+    if (!miniDate) {
+      const t = new Date();
+      miniDate = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    }
+    const info = describe(miniDate);
+    if (!info) {
+      miniRoot.innerHTML =
+        `<div class="kd-mini-cal-card"><p class="kd-mini-empty">Chưa đổi được lịch âm.</p></div>`;
+      return;
+    }
+    const dayChi = dayCanChi(miniDate).chi;
+    const gio = hoangGioByDayChi(dayChi);
+    miniRoot.innerHTML = `
+      <div class="kd-mini-cal-card">
+        <header class="kd-mini-cal-head">Âm lịch – Dương lịch</header>
+        <div class="kd-mini-cal-nav">
+          <span class="kd-mini-cal-today-label">Hôm nay:</span>
+          <div class="kd-mini-cal-nav-row">
+            <button type="button" class="kd-mini-nav-btn" data-mini-nav="-1" aria-label="Ngày trước">‹</button>
+            <strong>${info.solarText}</strong>
+            <button type="button" class="kd-mini-nav-btn" data-mini-nav="1" aria-label="Ngày sau">›</button>
+          </div>
+        </div>
+        <div class="kd-mini-cal-body">
+          <div class="kd-mini-seal" aria-hidden="true">
+            <span class="kd-mini-seal-month">Tháng ${info.lunar.month}${info.lunar.leap ? "n" : ""}</span>
+            <span class="kd-mini-seal-day">${info.lunar.day}</span>
+          </div>
+          <p class="kd-mini-canchi">Ngày: <strong>${info.dayText}</strong>, tháng: <strong>${info.monthText}</strong></p>
+        </div>
+        <div class="kd-mini-gio">
+          <strong>Giờ Hoàng Đạo (Giờ tốt):</strong>
+          <p>${gio}</p>
+        </div>
+      </div>`;
+  }
+
+  function onMiniClick(e) {
+    const btn = e.target.closest("[data-mini-nav]");
+    if (!btn || !miniRoot?.contains(btn)) return;
+    const step = Number(btn.getAttribute("data-mini-nav") || 0);
+    if (!step) return;
+    shiftMini(step);
+  }
+
+  function mountMini(el) {
+    if (!el) return;
+    miniRoot = el;
+    el.hidden = false;
+    if (el.dataset.miniBound !== "1") {
+      el.dataset.miniBound = "1";
+      el.addEventListener("click", onMiniClick);
+    }
+    const t = new Date();
+    miniDate = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    paintMini();
+  }
+
+  function unmountMini() {
+    if (!miniRoot) return;
+    miniRoot.hidden = true;
+    miniRoot.innerHTML = "";
+  }
+
   window.VanNien = {
     openModal,
     closeModal,
-    render
+    render,
+    mountMini,
+    unmountMini
   };
 
   if (document.readyState === "loading") {

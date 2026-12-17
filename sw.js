@@ -1,10 +1,13 @@
 /* Service Worker — cache lõi để luận offline (web + hỗ trợ PWA) */
-const CACHE = "tuvi-core-v37";
+const CACHE = "tuvi-core-v89";
 const PRECACHE = [
   "./",
   "./index.html",
   "./dieu-khoan",
+  "./bao-mat",
+  "./mien-tru",
   "./style.css",
+  "./bat-tu-engine.js",
   "./manifest.webmanifest",
   "./offline-net.js",
   "./native-bridge.js",
@@ -17,6 +20,9 @@ const PRECACHE = [
   "./luu-nguyet.js",
   "./birth-form.js",
   "./van-nien.js",
+  "./kinh-dich-engine.js",
+  "./co-hoc-tools.js",
+  "./dich-quai.js",
   "./van-footer.js",
   "./accuracy-check.js",
   "./decor.js",
@@ -30,6 +36,7 @@ const PRECACHE = [
   "./luan-path-nav.js",
   "./luan-cong-dong.js",
   "./chart-export.js",
+  "./knowledge/kinh-dich-luan.js",
   "./knowledge/menh-vtl-synth-rules.js",
   "./knowledge/cung-vtl-synth-rules.js",
   "./knowledge/dai-van-vtl-han-rules.js",

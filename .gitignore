@@ -19,3 +19,9 @@ android/app/build/
 android/build/
 android/local.properties
 android/captures/
+
+# Scratch / OCR / cross-check artifacts
+tmp_*
+tmp_*/
+tmp_kd_extract/
+tmp_kd_pages/

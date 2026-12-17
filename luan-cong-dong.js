@@ -511,6 +511,9 @@
     `;
   }
 
+  // Tạm tắt email OTP — bật lại = true khi có domain/SMTP ổn
+  const EMAIL_OTP_ENABLED = false;
+
   function authChromeHtml(expanded) {
     if (authUser) {
       const label = authNick || authUser.email || "Đã đăng nhập";
@@ -520,14 +523,9 @@
           <button type="button" class="cd-btn" data-auth="signout">Đăng xuất</button>
         </div>`;
     }
-    return `
-      <div class="cd-auth-bar">
-        ${
-          expanded
-            ? ""
-            : `<button type="button" class="cd-auth-link" data-auth="open">Đăng nhập để tạo nhóm riêng</button>`
-        }
-        <div class="cd-auth-form" data-auth="form" ${expanded ? "" : "hidden"}>
+    const emailBlock = EMAIL_OTP_ENABLED
+      ? `
+          <div class="cd-auth-or"><span>hoặc email</span></div>
           <div class="cd-auth-step" data-auth="step-email">
             <input type="email" data-auth="email" placeholder="Email của bạn" autocomplete="email">
             <button type="button" class="cd-btn cd-btn--primary" data-auth="send">Gửi mã 6 số</button>
@@ -537,7 +535,21 @@
             <input type="text" data-auth="otp" maxlength="6" placeholder="______" inputmode="numeric" autocomplete="one-time-code" aria-label="Mã OTP 6 số">
             <button type="button" class="cd-btn cd-btn--primary" data-auth="verify">Xác nhận</button>
             <button type="button" class="cd-auth-link" data-auth="resend">Gửi lại mã</button>
-          </div>
+          </div>`
+      : "";
+    return `
+      <div class="cd-auth-bar">
+        ${
+          expanded
+            ? ""
+            : `<button type="button" class="cd-auth-link" data-auth="open">Đăng nhập để tạo nhóm riêng</button>`
+        }
+        <div class="cd-auth-form" data-auth="form" ${expanded ? "" : "hidden"}>
+          <button type="button" class="cd-btn cd-btn--google" data-auth="google">
+            <span class="cd-google-mark" aria-hidden="true">G</span>
+            Đăng nhập bằng Google
+          </button>
+          ${emailBlock}
           <p class="cd-status" data-auth="status" hidden></p>
         </div>
       </div>`;
@@ -623,6 +635,9 @@
     root.querySelector("[data-auth=signout]")?.addEventListener("click", () => {
       doSignOut();
     });
+    root.querySelector("[data-auth=google]")?.addEventListener("click", () =>
+      signInWithGoogle(root)
+    );
     root.querySelector("[data-auth=send]")?.addEventListener("click", () =>
       sendAuthCode(root)
     );
@@ -635,6 +650,49 @@
     root.querySelector("[data-auth=otp]")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") verifyAuthCode(root);
     });
+  }
+
+  function authRedirectTo() {
+    const path = window.location.pathname || "/";
+    return `${window.location.origin}${path}`;
+  }
+
+  async function signInWithGoogle(root) {
+    const status = root?.querySelector("[data-auth=status]");
+    const btn = root?.querySelector("[data-auth=google]");
+    if (btn) btn.disabled = true;
+    try {
+      const sb = await db();
+      setStatus(status, "Đang mở Google…", false);
+      const { data, error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: authRedirectTo(),
+          queryParams: {
+            prompt: "select_account"
+          }
+        }
+      });
+      if (error) throw error;
+      if (data?.url && typeof window !== "undefined") {
+        // Một số bản UMD không tự redirect — ép chuyển trang
+        window.location.assign(data.url);
+      }
+    } catch (err) {
+      if (btn) btn.disabled = false;
+      const raw = String(err?.message || err || "");
+      const low = raw.toLowerCase();
+      let msg = raw;
+      if (
+        low.includes("provider is not enabled") ||
+        low.includes("unsupported provider") ||
+        low.includes("validation_failed")
+      ) {
+        msg =
+          "Google chưa bật. Supabase → Authentication → Providers → Google → dán Client ID/Secret.";
+      }
+      setStatus(status, msg || "Không mở được Google đăng nhập.", true);
+    }
   }
 
   async function doSignOut() {
@@ -713,7 +771,19 @@
         false
       );
     } catch (err) {
-      setStatus(status, err.message || String(err), true);
+      const raw = String(err?.message || err || "");
+      const low = raw.toLowerCase();
+      let msg = raw;
+      if (
+        low.includes("error sending") ||
+        low.includes("magic link") ||
+        low.includes("email rate") ||
+        low.includes("smtp")
+      ) {
+        msg =
+          "Không gửi được email mã đăng nhập. Kiểm tra Supabase → Authentication → Emails/SMTP (nên gắn Resend). Mail mặc định của Supabase hay bị chặn hoặc hết hạn mức.";
+      }
+      setStatus(status, msg, true);
     }
   }
 

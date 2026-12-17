@@ -2769,108 +2769,204 @@
   }
 
 
-  function showFrontView() {
+  function prefersReducedMotion() {
+    try {
+      return window
+        .matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        )
+        .matches;
+    } catch (_) {
+      return false;
+    }
+  }
 
-    document
-      .getElementById("gateView")
-      ?.classList.remove("is-hidden");
 
-    document
-      .getElementById("chartView")
-      ?.classList.add("is-hidden");
+  function afterScenePaint(fn) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(fn);
+    });
+  }
 
-    document.body.classList.remove(
-      "is-chart",
-      "has-luan-scroll"
+
+  function runSceneTransition(update) {
+    if (
+      !prefersReducedMotion() &&
+      typeof document.startViewTransition ===
+        "function"
+    ) {
+      try {
+        const tx =
+          document.startViewTransition(
+            () => {
+              update();
+            }
+          );
+
+        return tx.finished.catch(
+          () => {}
+        );
+      } catch (_) {
+        /* fall through */
+      }
+    }
+
+    const root =
+      document.documentElement;
+
+    root.classList.add(
+      "is-scene-swap"
     );
+    update();
 
-    document.body.classList.add(
-      "is-home"
-    );
-
-    rememberView("gate");
-
-    window.scrollTo(0, 0);
-
+    return new Promise(resolve => {
+      window.setTimeout(
+        () => {
+          root.classList.remove(
+            "is-scene-swap"
+          );
+          resolve();
+        },
+        prefersReducedMotion()
+          ? 0
+          : 360
+      );
+    });
   }
 
 
-  function showGateView() {
-
-    showFrontView();
-
-  }
-
-
-  function showHomeView() {
-
-    showFrontView();
-
-  }
-
-
-  function showChartView() {
-
+  function applyFrontView() {
+    const gate =
+      document.getElementById(
+        "gateView"
+      );
+    const chart =
+      document.getElementById(
+        "chartView"
+      );
     const home =
       document.getElementById(
         "homeView"
       );
 
+    try {
+      window.DichQuai?.hide?.();
+    } catch (_) {}
+    try {
+      window.CoHocTools?.hideBatTu?.();
+    } catch (_) {}
+
+    gate?.classList.remove("is-hidden");
+    chart?.classList.add("is-hidden");
+    home?.classList.add("is-hidden");
+
+    document.body.classList.remove(
+      "is-chart",
+      "has-luan-scroll",
+      "is-dich-quai",
+      "is-bat-tu"
+    );
+    document.body.classList.add(
+      "is-home"
+    );
+
+    rememberView("gate");
+    window.scrollTo(0, 0);
+  }
+
+
+  function applyChartView() {
+    const gate =
+      document.getElementById(
+        "gateView"
+      );
     const chart =
       document.getElementById(
         "chartView"
       );
+    const home =
+      document.getElementById(
+        "homeView"
+      );
 
-
-    document
-      .getElementById("gateView")
-      ?.classList.add("is-hidden");
-
-    home?.classList.add(
-      "is-hidden"
-    );
-
-    chart?.classList.remove(
-      "is-hidden"
-    );
-
+    gate?.classList.add("is-hidden");
+    home?.classList.add("is-hidden");
+    chart?.classList.remove("is-hidden");
 
     document.body.classList.remove(
       "is-home"
     );
-
     document.body.classList.add(
       "is-chart"
     );
 
-
     rememberView("chart");
+  }
 
 
-    /*
-       Chart layout phụ thuộc kích thước thật —
-       ép engine vẽ lại + neo lại TUẦN/TRIỆT.
-    */
-
-    requestAnimationFrame(
-      () => {
-
-        window.dispatchEvent(
-          new Event(
-            "resize"
-          )
-        );
-
-
-        document.dispatchEvent(
-          new CustomEvent(
-            "tuvi:chart-shown"
-          )
-        );
-
-      }
+  function notifyChartShown() {
+    window.dispatchEvent(
+      new Event("resize")
     );
+    document.dispatchEvent(
+      new CustomEvent(
+        "tuvi:chart-shown"
+      )
+    );
+  }
 
+
+  function showFrontView() {
+    if (
+      document.body.classList.contains(
+        "is-home"
+      ) &&
+      !document
+        .getElementById("gateView")
+        ?.classList.contains(
+          "is-hidden"
+        )
+    ) {
+      applyFrontView();
+      return Promise.resolve();
+    }
+
+    return runSceneTransition(
+      applyFrontView
+    );
+  }
+
+
+  function showGateView() {
+    return showFrontView();
+  }
+
+
+  function showHomeView() {
+    return showFrontView();
+  }
+
+
+  function showChartView() {
+    if (
+      document.body.classList.contains(
+        "is-chart"
+      ) &&
+      !document
+        .getElementById("chartView")
+        ?.classList.contains(
+          "is-hidden"
+        )
+    ) {
+      afterScenePaint(notifyChartShown);
+      return Promise.resolve();
+    }
+
+    return runSceneTransition(
+      applyChartView
+    ).then(() => {
+      afterScenePaint(notifyChartShown);
+    });
   }
 
 
@@ -3358,8 +3454,22 @@
       )
       ?.addEventListener(
         "click",
-        () =>
-          showHomeView()
+        () => {
+          if (
+            window.CoHocTools?.isBatTuActive?.()
+          ) {
+            window.CoHocTools.editBatTu?.();
+            return;
+          }
+          if (
+            window.CoHocTools?.isDichQuaiActive?.() ||
+            window.DichQuai?.isActive?.()
+          ) {
+            window.CoHocTools.editKinhDich?.();
+            return;
+          }
+          showHomeView();
+        }
       );
 
 
@@ -3431,24 +3541,17 @@
             return;
           }
 
-          const labels = {
-            "kinh-dich":
-              "Quẻ Kinh Dịch",
-            "xin-xam":
-              "Xin xăm Mẫu Tứ Phủ",
-            "tu-tru":
-              "Lập lá Tứ Trụ",
-            "bat-tu":
-              "Bát Tự",
-            "phong-thuy":
-              "Phong thủy"
-          };
-
-          window.alert(
-            (labels[tool] ||
-              "Công cụ") +
-              " đang được chuẩn bị — sắp ra mắt."
-          );
+          if (
+            (tool === "kinh-dich" ||
+              tool === "phong-thuy" ||
+              tool === "bat-tu" ||
+              tool === "thu-vien") &&
+            typeof window.CoHocTools
+              ?.open === "function" &&
+            window.CoHocTools.open(tool)
+          ) {
+            return;
+          }
         }
       );
 
@@ -3516,6 +3619,77 @@
   }
 
 
+  const ONBOARD_KEY =
+    "tuvi-onboard-v1";
+
+
+  function dismissOnboard() {
+    try {
+      localStorage.setItem(
+        ONBOARD_KEY,
+        "1"
+      );
+    } catch (_) {}
+
+    document
+      .getElementById("appOnboard")
+      ?.setAttribute("hidden", "");
+  }
+
+
+  function setupOnboard() {
+    const el =
+      document.getElementById(
+        "appOnboard"
+      );
+
+    if (!el) {
+      return;
+    }
+
+    let seen = false;
+
+    try {
+      seen =
+        localStorage.getItem(
+          ONBOARD_KEY
+        ) === "1";
+    } catch (_) {}
+
+    if (seen) {
+      el.setAttribute("hidden", "");
+      return;
+    }
+
+    el.removeAttribute("hidden");
+
+    el
+      .querySelector(
+        "[data-onboard-skip]"
+      )
+      ?.addEventListener(
+        "click",
+        dismissOnboard
+      );
+
+    el
+      .querySelector(
+        "[data-onboard-go]"
+      )
+      ?.addEventListener(
+        "click",
+        () => {
+          dismissOnboard();
+          document
+            .getElementById(
+              "birthInputDay"
+            )
+            ?.focus();
+        }
+      );
+  }
+
+
   /* =====================================================
      26. INIT
   ===================================================== */
@@ -3539,6 +3713,8 @@
     updateCalendarModeUI();
 
     bindEvents();
+
+    setupOnboard();
 
     syncGenderToEngine(
       document.querySelector(
@@ -3747,6 +3923,12 @@
 
     showChart:
       showChartView,
+
+    refreshBirthSummary: () => {
+      updateChartBirthSummary(
+        window.birthChartState || null
+      );
+    },
 
     getState:
       () =>
