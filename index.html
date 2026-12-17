@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f7f1e4">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20260305f">
+  <link rel="stylesheet" href="style.css?v=20260305m">
 </head>
 
 <body>
@@ -304,141 +304,153 @@
             >
               ← Về lá số Tử Vi
             </button>
+            <button
+              type="button"
+              class="panel-details-toggle"
+              id="panelDetailsToggle"
+              aria-expanded="false"
+              aria-controls="panelDetails"
+            >
+              <span class="panel-details-toggle-label">Chi tiết · hạn · liên hệ</span>
+              <span class="panel-details-toggle-chevron" aria-hidden="true">▾</span>
+            </button>
           </div>
 
-          <div id="viewControlsMount"></div>
+          <div id="panelDetails" class="panel-details">
+            <div id="viewControlsMount"></div>
 
-          <div class="relation-panel">
+            <div class="relation-panel">
 
-            <div class="relation-panel-title">
-              QUAN HỆ CUNG
+              <div class="relation-panel-title">
+                QUAN HỆ CUNG
+              </div>
+
+              <div class="relation-options">
+
+                <label>
+                  <input
+                    type="checkbox"
+                    id="showTamPhuong"
+                    checked
+                  >
+                  Tam phương tứ chính
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    id="showNhiHop"
+                  >
+                  Nhị hợp
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    id="showGiap"
+                  >
+                  Giáp cung
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    id="showLucHai"
+                  >
+                  Lục hại
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    id="showLucPha"
+                  >
+                  Lục phá
+                </label>
+
+              </div>
+
             </div>
 
-            <div class="relation-options">
+            <!--
+              Control engine ẩn: các file JS cũ vẫn đọc DOM này.
+            -->
+            <div class="birth-test">
 
-              <label>
-                <input
-                  type="checkbox"
-                  id="showTamPhuong"
-                  checked
-                >
-                Tam phương tứ chính
-              </label>
+              <div class="test-field">
+                <label for="yearStem">Can năm</label>
 
-              <label>
-                <input
-                  type="checkbox"
-                  id="showNhiHop"
-                >
-                Nhị hợp
-              </label>
+                <select id="yearStem">
+                  <option>Giáp</option>
+                  <option>Ất</option>
+                  <option>Bính</option>
+                  <option>Đinh</option>
+                  <option>Mậu</option>
+                  <option>Kỷ</option>
+                  <option>Canh</option>
+                  <option>Tân</option>
+                  <option selected>Nhâm</option>
+                  <option>Quý</option>
+                </select>
+              </div>
 
-              <label>
-                <input
-                  type="checkbox"
-                  id="showGiap"
-                >
-                Giáp cung
-              </label>
 
-              <label>
-                <input
-                  type="checkbox"
-                  id="showLucHai"
-                >
-                Lục hại
-              </label>
+              <div class="test-field">
+                <label for="menhBranch">Cung Mệnh</label>
 
-              <label>
-                <input
-                  type="checkbox"
-                  id="showLucPha"
-                >
-                Lục phá
-              </label>
+                <select id="menhBranch">
+                  <option>Tý</option>
+                  <option>Sửu</option>
+                  <option>Dần</option>
+                  <option>Mão</option>
+                  <option>Thìn</option>
+                  <option>Tỵ</option>
+                  <option>Ngọ</option>
+                  <option>Mùi</option>
+                  <option>Thân</option>
+                  <option selected>Dậu</option>
+                  <option>Tuất</option>
+                  <option>Hợi</option>
+                </select>
+              </div>
+
+
+              <div class="test-field">
+                <label for="lunarDay">Ngày âm</label>
+                <select id="lunarDay"></select>
+              </div>
 
             </div>
 
-          </div>
+            <div id="kdMiniCal" class="kd-mini-cal" hidden aria-label="Âm lịch – Dương lịch"></div>
 
-          <!--
-            Control engine ẩn: các file JS cũ vẫn đọc DOM này.
-          -->
-          <div class="birth-test">
-
-            <div class="test-field">
-              <label for="yearStem">Can năm</label>
-
-              <select id="yearStem">
-                <option>Giáp</option>
-                <option>Ất</option>
-                <option>Bính</option>
-                <option>Đinh</option>
-                <option>Mậu</option>
-                <option>Kỷ</option>
-                <option>Canh</option>
-                <option>Tân</option>
-                <option selected>Nhâm</option>
-                <option>Quý</option>
-              </select>
-            </div>
-
-
-            <div class="test-field">
-              <label for="menhBranch">Cung Mệnh</label>
-
-              <select id="menhBranch">
-                <option>Tý</option>
-                <option>Sửu</option>
-                <option>Dần</option>
-                <option>Mão</option>
-                <option>Thìn</option>
-                <option>Tỵ</option>
-                <option>Ngọ</option>
-                <option>Mùi</option>
-                <option>Thân</option>
-                <option selected>Dậu</option>
-                <option>Tuất</option>
-                <option>Hợi</option>
-              </select>
-            </div>
-
-
-            <div class="test-field">
-              <label for="lunarDay">Ngày âm</label>
-              <select id="lunarDay"></select>
-            </div>
-
-          </div>
-
-          <div id="kdMiniCal" class="kd-mini-cal" hidden aria-label="Âm lịch – Dương lịch"></div>
-
-          <div class="panel-contact" id="lien-he-panel" aria-label="Liên hệ">
-            <div class="panel-contact-title">Liên hệ</div>
-            <div class="panel-contact-icons">
-              <a
-                class="panel-contact-icon"
-                href="https://www.facebook.com/ngtruong02"
-                id="contactFbLink"
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Facebook"
-                aria-label="Facebook"
-              >
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                  <path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v9h4v-9h3.1l.9-4H13V9c0-.6.4-1 1-1z"/>
-                </svg>
-              </a>
-              <a
-                class="panel-contact-icon"
-                href="mailto:toilatruonga02@gmail.com"
-                title="Gmail"
-                aria-label="Gmail toilatruonga02@gmail.com"
-              >
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                  <path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5L4 8V6l8 5 8-5v2z"/>
-                </svg>
-              </a>
+            <div class="panel-contact" id="lien-he-panel" aria-label="Liên hệ">
+              <div class="panel-contact-title">Liên hệ</div>
+              <div class="panel-contact-icons">
+                <a
+                  class="panel-contact-icon"
+                  href="https://www.facebook.com/ngtruong02"
+                  id="contactFbLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Facebook"
+                  aria-label="Facebook"
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v9h4v-9h3.1l.9-4H13V9c0-.6.4-1 1-1z"/>
+                  </svg>
+                </a>
+                <a
+                  class="panel-contact-icon"
+                  href="mailto:toilatruonga02@gmail.com"
+                  title="Gmail"
+                  aria-label="Gmail toilatruonga02@gmail.com"
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5L4 8V6l8 5 8-5v2z"/>
+                  </svg>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -597,7 +609,7 @@
   <script src="stars.js?v=20260303d"></script>
   <script src="luu-nien.js?v=20260301o"></script>
   <script src="luu-nguyet.js?v=20260301m"></script>
-  <script src="birth-form.js?v=20260304f"></script>
+  <script src="birth-form.js?v=20260305m"></script>
   <script src="van-nien.js?v=20260305a"></script>
   <script src="kinh-dich-engine.js?v=20260304c"></script>
   <script src="knowledge/kinh-dich-luan.js?v=20260304c"></script>

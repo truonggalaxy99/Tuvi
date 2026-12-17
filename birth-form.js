@@ -3694,6 +3694,43 @@
      26. INIT
   ===================================================== */
 
+  const PANEL_DETAILS_KEY = "tuvi-panel-details-open";
+
+  function setupPanelDetailsAccordion() {
+    const toggle = document.getElementById("panelDetailsToggle");
+    const details = document.getElementById("panelDetails");
+    if (!toggle || !details) return;
+
+    const label = toggle.querySelector(".panel-details-toggle-label");
+
+    function applyOpen(open) {
+      document.body.classList.toggle("panel-details-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (label) {
+        label.textContent = open
+          ? "Thu gọn chi tiết"
+          : "Chi tiết · hạn · liên hệ";
+      }
+      toggle
+        .querySelector(".panel-details-toggle-chevron")
+        ?.classList.toggle("is-open", open);
+      try {
+        localStorage.setItem(PANEL_DETAILS_KEY, open ? "1" : "0");
+      } catch (_) {}
+    }
+
+    let saved = false;
+    try {
+      saved = localStorage.getItem(PANEL_DETAILS_KEY) === "1";
+    } catch (_) {}
+
+    applyOpen(saved);
+
+    toggle.addEventListener("click", () => {
+      applyOpen(!document.body.classList.contains("panel-details-open"));
+    });
+  }
+
   function init() {
 
     installStyle();
@@ -3701,6 +3738,8 @@
     createBirthForm();
 
     hideEngineControls();
+
+    setupPanelDetailsAccordion();
 
     /*
        Khôi phục form đã lưu trước khi bind/build.
