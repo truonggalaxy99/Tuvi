@@ -549,7 +549,10 @@
 
            <p class="kd-error" id="kdError" hidden>Hãy ghi rõ việc cần xem.</p>
 
-           <button type="submit" class="birth-submit kd-submit">LẬP QUẺ</button>
+           <div class="kd-actions">
+             <button type="submit" class="birth-submit kd-submit">LẬP QUẺ</button>
+             <button type="button" class="kd-skip" data-close-co-tool>Không nhập · Đóng</button>
+           </div>
          </form>`
       ),
       { thanhChi: true }
@@ -1265,7 +1268,10 @@
 
            <p class="kd-error" id="btError" hidden>Chọn đủ ngày giờ sinh hợp lệ.</p>
 
-           <button type="submit" class="birth-submit kd-submit">LẬP LÁ SỐ</button>
+           <div class="kd-actions">
+             <button type="submit" class="birth-submit kd-submit">LẬP LÁ SỐ</button>
+             <button type="button" class="kd-skip" data-close-co-tool>Không nhập · Đóng</button>
+           </div>
          </form>`
       ),
       { thanhChi: true }

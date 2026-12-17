@@ -866,8 +866,8 @@ body.is-chart.has-luan-scroll .chart-column {
 .van-nien {
   width: 100%;
   display: grid;
-  /* banner + tờ ngày cố định; phần còn lại chia gần đều lưới / ảnh (ảnh hơi cao hơn) */
-  grid-template-rows: auto auto 1fr 1.15fr;
+  /* Lưới tháng ưu tiên hơn ảnh — tránh tháng 6 hàng bị cắt / che bởi scene */
+  grid-template-rows: auto auto minmax(0, 1.55fr) minmax(96px, 0.78fr);
   align-content: stretch;
   overflow: hidden;
   border: 1px solid #c9b48a;
@@ -1050,10 +1050,12 @@ body.is-chart.has-luan-scroll .chart-column {
 }
 
 .van-nien-month {
-  padding: 4px 8px 2px;
+  position: relative;
+  z-index: 1;
+  padding: 4px 8px 8px;
   min-height: 0;
   height: 100%;
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   align-self: stretch;
@@ -1069,7 +1071,7 @@ body.is-chart.has-luan-scroll .chart-column {
 .van-nien-grid {
   flex: 1 1 auto;
   min-height: 0;
-  grid-auto-rows: minmax(0, 1fr);
+  grid-auto-rows: minmax(26px, 1fr);
 }
 
 .van-nien-week {
@@ -1087,7 +1089,7 @@ body.is-chart.has-luan-scroll .chart-column {
 }
 
 .van-nien-cell {
-  min-height: 0;
+  min-height: 26px;
   height: 100%;
   padding: 1px 1px 0;
   border: 1px solid rgba(201, 180, 138, 0.45);
@@ -1147,10 +1149,12 @@ body.is-chart.has-luan-scroll .chart-column {
 
 .van-nien-scene {
   position: relative;
-  min-height: 0;
+  z-index: 0;
+  min-height: 96px;
+  max-height: 100%;
   height: 100%;
   align-self: stretch;
-  margin: 4px 8px 8px;
+  margin: 2px 8px 8px;
   padding: 0;
   overflow: hidden;
   border: 1px solid #d5c19a;
@@ -7193,11 +7197,11 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .van-nien {
-    grid-template-rows: auto auto 1fr 1.1fr;
+    grid-template-rows: auto auto minmax(0, 1.6fr) minmax(88px, 0.7fr);
   }
 
   .van-nien-month {
-    padding: 3px 6px 2px;
+    padding: 3px 6px 6px;
   }
 }
 
@@ -7248,13 +7252,14 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .van-nien-cell {
-    min-height: 36px;
+    min-height: 38px;
     height: auto;
   }
 
   .van-nien-scene {
     flex: none;
-    min-height: 160px;
+    min-height: 140px;
+    max-height: 200px;
     aspect-ratio: 16 / 9;
   }
 }
@@ -8616,9 +8621,32 @@ button.kd-submit:hover {
 
 .kd-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   margin-top: 14px;
+}
+
+.kd-form .kd-actions .kd-submit {
+  width: 100%;
+}
+
+.kd-skip {
+  min-height: 44px;
+  border: 1px solid rgba(122, 95, 47, 0.35);
+  border-radius: 10px;
+  background: transparent;
+  color: #5a4a32;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kd-skip:hover {
+  background: rgba(255, 248, 232, 0.85);
+  color: #3a2f1c;
 }
 
 .kd-secondary-btn {
