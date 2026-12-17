@@ -879,6 +879,70 @@
       );
 
 
+    const originPalaceName =
+      (
+        typeof palaceByBranch === "object"
+        &&
+        palaceByBranch
+      )
+        ? (
+          palaceByBranch[dvOrigin]
+          || ""
+        )
+        : "";
+
+
+    document
+      .querySelectorAll(
+        ".palace[data-branch]"
+      )
+      .forEach(
+        palace => {
+
+          const isOrigin =
+            palace.dataset.branch
+            ===
+            dvOrigin;
+
+
+          palace.classList.toggle(
+            "is-dai-van-origin",
+            isOrigin
+          );
+
+
+          palace.classList.toggle(
+            "is-luu-nien-origin",
+            palace.dataset.branch
+            ===
+            lnOrigin
+          );
+
+
+          palace.classList.toggle(
+            "is-tieu-van-origin",
+            palace.dataset.branch
+            ===
+            lnOrigin
+          );
+
+        }
+      );
+
+
+    const lnPalaceName =
+      (
+        typeof palaceByBranch === "object"
+        &&
+        palaceByBranch
+      )
+        ? (
+          palaceByBranch[lnOrigin]
+          || ""
+        )
+        : "";
+
+
     window.vanFooterState = {
 
       birthYear:
@@ -905,16 +969,47 @@
       daiVanStartAge:
         daiVan.currentPeriodStart,
 
+      daiVanEndAge:
+        daiVan.currentPeriodStart
+        +
+        9,
+
       daiVanOrigin:
         dvOrigin,
+
+      daiVanOriginPalace:
+        originPalaceName,
 
       yearInDaiVan:
         daiVan.yearInPeriod,
 
       luuNienOrigin:
-        lnOrigin
+        lnOrigin,
+
+      luuNienOriginPalace:
+        lnPalaceName,
+
+      tieuVanAge:
+        daiVan.age,
+
+      tieuVanYear:
+        getViewYear(),
+
+      tieuVanYearInPeriod:
+        daiVan.yearInPeriod
 
     };
+
+
+    document.dispatchEvent(
+      new CustomEvent(
+        "tuvi:daivan-updated",
+        {
+          detail:
+            window.vanFooterState
+        }
+      )
+    );
 
   }
 
@@ -1075,6 +1170,15 @@
       () =>
         window.vanFooterState
         || null,
+
+
+    getCurrentDaiVan,
+
+
+    getLuuNienOrigin,
+
+
+    getRelativePalaceName,
 
 
     debug:

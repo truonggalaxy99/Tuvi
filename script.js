@@ -1176,9 +1176,17 @@ function getRelationSettings() {
    17. HOVER QUAN HỆ
 ========================================================= */
 
+let lastRelationBranch =
+  null;
+
+
 function showRelations(
   selectedBranch
 ) {
+
+  lastRelationBranch =
+    selectedBranch;
+
 
   const relations =
     getRelations(
@@ -2657,6 +2665,27 @@ function installCenterRelationSummaryStyle() {
       font-weight: 600;
       color: #111;
     }
+
+    @media (max-width: 820px) {
+      #centerRelationSummary {
+        font-size: 8px;
+        line-height: 1.2;
+      }
+
+      #centerRelationSummary
+      .center-relation-line {
+        flex-wrap: nowrap;
+        gap: 3px;
+        margin: 1px 0;
+      }
+
+      #centerRelationSummary
+      .relation-label,
+      #centerRelationSummary
+      .relation-value {
+        white-space: nowrap;
+      }
+    }
   `;
 
 
@@ -2673,6 +2702,26 @@ function ensureCenterRelationSummary() {
     document.getElementById(
       "centerRelationSummary"
     );
+
+
+  /*
+     Bản cũ chỉ có Tam Hợp/Xung —
+     rebuild nếu thiếu các mode còn lại.
+  */
+
+  if (
+    box
+    &&
+    !document.getElementById(
+      "hoverLucPhaLine"
+    )
+  ) {
+
+    box.remove();
+
+    box = null;
+
+  }
 
 
   if (box) {
@@ -2713,6 +2762,7 @@ function ensureCenterRelationSummary() {
     <div
       id="hoverTamHopLine"
       class="center-relation-line"
+      data-mode="tamPhuong"
     >
       <span class="relation-label">
         Tam Hợp:
@@ -2724,9 +2774,62 @@ function ensureCenterRelationSummary() {
     <div
       id="hoverXungLine"
       class="center-relation-line"
+      data-mode="tamPhuong"
     >
       <span class="relation-label">
         Xung Chiếu:
+      </span>
+
+      <span class="relation-value"></span>
+    </div>
+
+    <div
+      id="hoverNhiHopLine"
+      class="center-relation-line"
+      data-mode="nhiHop"
+      hidden
+    >
+      <span class="relation-label">
+        Nhị hợp:
+      </span>
+
+      <span class="relation-value"></span>
+    </div>
+
+    <div
+      id="hoverGiapLine"
+      class="center-relation-line"
+      data-mode="giap"
+      hidden
+    >
+      <span class="relation-label">
+        Giáp cung:
+      </span>
+
+      <span class="relation-value"></span>
+    </div>
+
+    <div
+      id="hoverLucHaiLine"
+      class="center-relation-line"
+      data-mode="lucHai"
+      hidden
+    >
+      <span class="relation-label">
+        Lục hại:
+      </span>
+
+      <span class="relation-value"></span>
+    </div>
+
+    <div
+      id="hoverLucPhaLine"
+      class="center-relation-line"
+      data-mode="lucPha"
+      hidden
+    >
+      <span class="relation-label">
+        Lục phá:
       </span>
 
       <span class="relation-value"></span>
@@ -2750,35 +2853,88 @@ function updateCenterRelationSummary(
   ensureCenterRelationSummary();
 
 
-  const tamHopValue =
-    document.querySelector(
-      "#hoverTamHopLine .relation-value"
-    );
+  const settings =
+    getRelationSettings();
 
 
-  const xungValue =
-    document.querySelector(
-      "#hoverXungLine .relation-value"
-    );
+  const setLine = (
+    id,
+    text,
+    visible
+  ) => {
+
+    const line =
+      document.getElementById(
+        id
+      );
 
 
-  if (
-    !tamHopValue ||
-    !xungValue
-  ) {
+    if (!line) {
+      return;
+    }
 
-    return;
-  }
+
+    line.hidden =
+      !visible;
+
+
+    const value =
+      line.querySelector(
+        ".relation-value"
+      );
+
+
+    if (value) {
+      value.textContent =
+        text
+        || "";
+    }
+
+  };
 
 
   if (!branch) {
 
-    tamHopValue.textContent =
-      "";
+    setLine(
+      "hoverTamHopLine",
+      "",
+      false
+    );
 
 
-    xungValue.textContent =
-      "";
+    setLine(
+      "hoverXungLine",
+      "",
+      false
+    );
+
+
+    setLine(
+      "hoverNhiHopLine",
+      "",
+      false
+    );
+
+
+    setLine(
+      "hoverGiapLine",
+      "",
+      false
+    );
+
+
+    setLine(
+      "hoverLucHaiLine",
+      "",
+      false
+    );
+
+
+    setLine(
+      "hoverLucPhaLine",
+      "",
+      false
+    );
 
 
     return;
@@ -2796,16 +2952,52 @@ function updateCenterRelationSummary(
   }
 
 
-  tamHopValue.textContent =
+  setLine(
+    "hoverTamHopLine",
     [
       branch,
       ...relations.tamHop
-    ]
-      .join(" - ");
+    ].join(" - "),
+    settings.tamPhuong
+  );
 
 
-  xungValue.textContent =
-    `${branch} - ${relations.xungChieu}`;
+  setLine(
+    "hoverXungLine",
+    `${branch} - ${relations.xungChieu}`,
+    settings.tamPhuong
+  );
+
+
+  setLine(
+    "hoverNhiHopLine",
+    `${branch} - ${relations.nhiHop}`,
+    settings.nhiHop
+  );
+
+
+  setLine(
+    "hoverGiapLine",
+    [
+      branch,
+      ...relations.giapCung
+    ].join(" - "),
+    settings.giap
+  );
+
+
+  setLine(
+    "hoverLucHaiLine",
+    `${branch} - ${relations.lucHai}`,
+    settings.lucHai
+  );
+
+
+  setLine(
+    "hoverLucPhaLine",
+    `${branch} - ${relations.lucPha}`,
+    settings.lucPha
+  );
 
 }
 
@@ -3015,6 +3207,37 @@ function bindCoreEvents() {
       ) {
 
         renderSafeDaiVan();
+
+      }
+
+
+      if (
+        [
+          "showTamPhuong",
+          "showNhiHop",
+          "showGiap",
+          "showLucHai",
+          "showLucPha"
+        ]
+          .includes(id)
+      ) {
+
+        const branch =
+          lastRelationBranch
+          ||
+          document.getElementById(
+            "menhBranch"
+          )?.value
+          || "";
+
+
+        if (branch) {
+
+          showRelations(
+            branch
+          );
+
+        }
 
       }
 

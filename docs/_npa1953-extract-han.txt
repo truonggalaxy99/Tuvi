@@ -1,0 +1,46 @@
+NPA1953 — trích then vận hạn (OCR tay từ scan)
+Nguyễn Phúc Ấm — Tử Vi Lập Thành và Phụ Đoán (Hương Sơn, Hà Nội)
+
+== Cấu trúc sách (khảo sát) ==
+- Đầu: lập thành (tháng nhuận, giờ, thập can/chi, bảng Mệnh–Thân theo tháng/giờ, an cục/sao)
+- Giữa: phú đoán mệnh viên + sao phụ + cách cục
+- ≈tr.69–76: cách quý; hạn lưu niên (36 sao); giải nghĩa sao hạn; lưu nguyệt; lưu nhật; giáp Mệnh/Thân; quân thần khánh hội
+- Sau: thượng/trung/hạ cách theo chính tinh từng địa bàn; sao vào 12 cung; thân thể / tàng tật
+- Cuối PDF có trang quảng cáo sách khác (không thuộc nội dung tử vi)
+
+== Hạn lưu niên (≈tr.70) ==
+- Đại hạn + tiểu hạn đều xem qua bộ ~36 sao hung/cát
+- Cát giải then: Thiếu Dương, Thiếu Âm, Long Đức, Phúc tinh, (Quan Phù — NPA liệt kê trong nhóm cát giải nhưng giải nghĩa riêng lại chủ quan tụng; app giữ mức hung khi luận hạn)
+- Hung then: Tang Môn, Điếu Khách, Bạch Hổ, Bệnh, Bệnh Phù…
+- Bác Sĩ: trí tuệ, thọ, quyền
+- Dưỡng: nuôi dưỡng tử
+
+== Lưu nguyệt (≈tr.71) ==
+- Khởi từ cung tiểu hạn = tháng Giêng
+- Đếm nghịch đến tháng sinh
+- Từ cung dừng coi là giờ Tý, đếm thuận đến giờ sinh → cung tháng Giêng
+- Các tháng sau đi thuận mỗi cung một tháng
+(App luu-nguyet.js đã làm đúng hướng này)
+
+== Lưu nhật (≈tr.71) ==
+- Khởi từ cung tháng Giêng (đã an)
+- Đếm từ mồng 1 theo các ngày trong tháng
+- Cung tốt → ngày tốt; cung xấu → ngày xấu
+(App chưa có mode Lưu nhật)
+
+== Tháng nhuận khi lập số (≈tr.4) ==
+- Nhuận ngày 1–15: kể tháng hiện
+- Nhuận từ ngày 16: kể tháng sau
+(App có checkbox tháng nhuận nhưng chưa tự cắt theo mốc 15/16)
+
+== Đã nạp vào app ==
+- knowledge/npa1953-han-rules.js → matchHanRules
+- knowledge/npa1953-cach-tat-rules.js → Tổng quan (cách + tàng tật then)
+- Tab: Tổng quan, Tiểu hạn cổ, Lưu nhật (+ Đại/Tiểu vận/Nguyệt cũ)
+- Tháng nhuận NPA 1–15 / từ 16 kể tháng sau (birth-form applyBirthData)
+- Ngày xem âm + gốc lưu nhật (luu-nguyet)
+
+== Còn mỏng (chưa đủ toàn thư NPA) ==
+1. Thượng/trung/hạ cách đầy đủ theo từng chính tinh địa bàn
+2. OCR toàn thư sạch 121 trang
+3. Tàng tật / bất đắc kỳ tử chi tiết hơn tr.75

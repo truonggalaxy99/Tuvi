@@ -1,0 +1,29 @@
+{
+  "appId": "app.tuvi.truong99",
+  "appName": "Lá Số Tử Vi",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "esiogvfperbwmxwvkaoy.supabase.co",
+      "*.supabase.co"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#f7f1e4",
+      "showSpinner": false,
+      "launchShowDuration": 400
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#f7f1e4"
+    }
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f7f1e4",
+    "webContentsDebuggingEnabled": false
+  }
+}

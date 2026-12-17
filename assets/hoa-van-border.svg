@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="24" viewBox="0 0 120 24" fill="none">
+  <!-- Dải hoa văn hình học trống đồng -->
+  <g fill="#8a652e">
+    <path d="M0 12 L8 4 L16 12 L8 20 Z"/>
+    <path d="M20 12 L28 6 L36 12 L28 18 Z"/>
+    <path d="M40 12 L48 4 L56 12 L48 20 Z"/>
+    <path d="M60 12 L68 6 L76 12 L68 18 Z"/>
+    <path d="M80 12 L88 4 L96 12 L88 20 Z"/>
+    <path d="M100 12 L108 6 L116 12 L108 18 Z"/>
+  </g>
+  <g stroke="#8a652e" stroke-width="1" fill="none">
+    <circle cx="8" cy="12" r="2.2"/>
+    <circle cx="28" cy="12" r="2.2"/>
+    <circle cx="48" cy="12" r="2.2"/>
+    <circle cx="68" cy="12" r="2.2"/>
+    <circle cx="88" cy="12" r="2.2"/>
+    <circle cx="108" cy="12" r="2.2"/>
+  </g>
+</svg>

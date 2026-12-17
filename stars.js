@@ -1235,6 +1235,23 @@
     }
 
 
+    /*
+       Chặn trùng tên trong 1 lần an cục.
+    */
+
+    if (
+      state.placement[name]
+    ) {
+
+      console.warn(
+        `[Phụ tinh] Trùng sao "${name}": ${state.placement[name]} → ${branch}`
+      );
+
+      return;
+
+    }
+
+
     const star = {
       name,
       group,
@@ -3021,6 +3038,7 @@
 
         padding: 1px 7px;
 
+        /* Neo % + dịch tâm — scale đúng khi in / resize */
         transform:
           translate(-50%, -50%);
 
@@ -3046,6 +3064,15 @@
 
         pointer-events: none;
         white-space: nowrap;
+
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .tuan-triet-marker.is-vertical,
+      .tuan-triet-marker.is-horizontal {
+        transform:
+          translate(-50%, -50%);
       }
 
       .tuan-triet-marker.tuan {
@@ -3056,6 +3083,15 @@
       .tuan-triet-marker.triet {
         background: #111;
         border: 1px solid #000;
+      }
+
+      @media print {
+        .tuan-triet-marker {
+          min-width: 44px;
+          height: 14px;
+          padding: 1px 5px;
+          font-size: 8px;
+        }
       }
 
       .palace.tt-upper .palace-footer {
@@ -3074,7 +3110,7 @@
         padding-left: 30px !important;
       }
 
-      @media (max-width: 800px) {
+      @media (max-width: 800px) and (not print) {
 
         .tuan-triet-marker {
           min-width: 40px;
@@ -3344,20 +3380,27 @@
       rb.height / 2;
 
 
+    const vertical =
+      Math.abs(ax - bx) <
+      Math.abs(ay - by);
+
+
     let x;
     let y;
 
 
-    if (
-      Math.abs(ax - bx) <
-      Math.abs(ay - by)
-    ) {
+    if (vertical) {
 
       x =
         (ax + bx) / 2;
 
 
-      y =
+      /*
+         Lấy đúng mép chung của 2 cung.
+         (bottom cung trên + top cung dưới) / 2
+      */
+
+      const seamY =
         ay < by
 
           ? (
@@ -3369,6 +3412,9 @@
               rb.bottom +
               ra.top
             ) / 2;
+
+
+      y = seamY;
 
     }
 
@@ -3401,7 +3447,11 @@
 
 
     marker.className =
-      `tuan-triet-marker ${type}`;
+      `tuan-triet-marker ${type} ${
+        vertical
+          ? "is-vertical"
+          : "is-horizontal"
+      }`;
 
 
     marker.textContent =
@@ -3412,12 +3462,10 @@
       pair.join("-");
 
 
-    marker.style.left =
-      `${x - chartRect.left}px`;
-
-
-    marker.style.top =
-      `${y - chartRect.top}px`;
+    marker.dataset.orient =
+      vertical
+        ? "vertical"
+        : "horizontal";
 
 
     chart.appendChild(
@@ -3430,7 +3478,206 @@
     );
 
 
+    /*
+       Neo theo offset trong .chart (position:relative),
+       tránh lệch khi chart bị căn giữa trong chart-column.
+    */
+
+    const anchor =
+      positionMarkerOnSeam(
+        marker,
+        chart,
+        a,
+        b,
+        vertical
+      );
+
+
+    if (!anchor) {
+
+      anchorMarkerPercent(
+        marker,
+        chartRect,
+        x,
+        y
+      );
+
+    }
+
+
     return marker;
+
+  }
+
+
+  /*
+     Neo theo % bề rộng/cao .chart để khi @media print
+     resize lá số, TUẦN/TRIỆT vẫn đúng đường biên
+     (tránh đè chữ như Q.Sửu).
+  */
+  function anchorMarkerPercent(
+    marker,
+    chartRect,
+    pageX,
+    pageY,
+    transform
+  ) {
+
+    if (
+      !marker ||
+      !chartRect ||
+      !chartRect.width ||
+      !chartRect.height
+    ) {
+
+      return false;
+
+    }
+
+
+    const leftPct =
+      (
+        (pageX - chartRect.left) /
+        chartRect.width
+      ) * 100;
+
+
+    const topPct =
+      (
+        (pageY - chartRect.top) /
+        chartRect.height
+      ) * 100;
+
+
+    marker.style.left =
+      `${leftPct}%`;
+
+
+    marker.style.top =
+      `${topPct}%`;
+
+
+    marker.style.transform =
+      transform ||
+      "translate(-50%, -50%)";
+
+
+    marker.dataset.leftPct =
+      String(leftPct);
+
+
+    marker.dataset.topPct =
+      String(topPct);
+
+
+    return true;
+
+  }
+
+
+  function positionMarkerOnSeam(
+    marker,
+    chart,
+    a,
+    b,
+    vertical
+  ) {
+
+    if (
+      !marker ||
+      !chart ||
+      !a ||
+      !b
+    ) {
+
+      return false;
+
+    }
+
+
+    const chartRect =
+      chart.getBoundingClientRect();
+
+
+    const ra =
+      a.getBoundingClientRect();
+
+
+    const rb =
+      b.getBoundingClientRect();
+
+
+    const ax =
+      ra.left +
+      ra.width / 2;
+
+
+    const ay =
+      ra.top +
+      ra.height / 2;
+
+
+    const bx =
+      rb.left +
+      rb.width / 2;
+
+
+    const by =
+      rb.top +
+      rb.height / 2;
+
+
+    if (vertical) {
+
+      const seamY =
+        ay < by
+
+          ? (
+              ra.bottom +
+              rb.top
+            ) / 2
+
+          : (
+              rb.bottom +
+              ra.top
+            ) / 2;
+
+
+      /*
+         Giống tuvi.vn: badge nằm chính giữa
+         đường ngăn hai ô (nửa trên / nửa dưới).
+      */
+
+      return anchorMarkerPercent(
+        marker,
+        chartRect,
+        (ax + bx) / 2,
+        seamY
+      );
+
+    }
+
+
+    const seamX =
+      ax < bx
+
+        ? (
+            ra.right +
+            rb.left
+          ) / 2
+
+        : (
+            rb.right +
+            ra.left
+          ) / 2;
+
+
+    return anchorMarkerPercent(
+      marker,
+      chartRect,
+      seamX,
+      (ay + by) / 2
+    );
 
   }
 
@@ -3498,12 +3745,26 @@
       triet.dataset.pair
     ) {
 
+      const h =
+        tuan.offsetHeight
+        || 17;
+
+
+      const gap =
+        Math.round(h * 0.55);
+
+
+      /*
+         Cùng cặp: xếp TUẦN trên, TRIỆT dưới
+         quanh đường biên (vẫn giữ neo %).
+      */
+
       tuan.style.transform =
-        "translate(-50%, -105%)";
+        `translate(-50%, calc(-50% - ${gap}px))`;
 
 
       triet.style.transform =
-        "translate(-50%, 5%)";
+        `translate(-50%, calc(-50% + ${gap}px))`;
 
     }
 
@@ -3757,6 +4018,33 @@
             renderTuanTriet,
             50
           );
+
+      }
+    );
+
+
+    /*
+       Sau khi hiện trang lá số / đổi layout,
+       neo lại TUẦN TRIỆT khi chart đã có kích thước thật.
+    */
+
+    document.addEventListener(
+      "tuvi:chart-shown",
+      () => {
+
+        requestAnimationFrame(
+          () => {
+
+            renderTuanTriet();
+
+
+            setTimeout(
+              renderTuanTriet,
+              120
+            );
+
+          }
+        );
 
       }
     );

@@ -1,0 +1,24 @@
+{
+  "name": "Lá Số Tử Vi",
+  "short_name": "Tử Vi",
+  "description": "Lập lá số & luận giải — Author by Trường99",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f1e4",
+  "theme_color": "#f7f1e4",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "assets/tuvi-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ngoc-ty.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1489,6 +1489,42 @@
 
 
     /*
+       NPA1953: tháng nhuận
+       - ngày 1–15: kể tháng hiện
+       - từ ngày 16: kể tháng sau (dùng khi an Mệnh/sao)
+    */
+
+    let chartLunarMonth =
+      Number(
+        lunar.month
+      );
+
+
+    let npaLeapShift =
+      false;
+
+
+    if (
+      lunar.leap
+      &&
+      Number(
+        lunar.day
+      ) >= 16
+    ) {
+
+      chartLunarMonth =
+        chartLunarMonth >= 12
+          ? 1
+          : chartLunarMonth + 1;
+
+
+      npaLeapShift =
+        true;
+
+    }
+
+
+    /*
        Gán toàn bộ dữ liệu trước.
     */
 
@@ -1506,7 +1542,7 @@
 
     setEngineValue(
       "lunarMonth",
-      lunar.month
+      chartLunarMonth
     );
 
 
@@ -1581,7 +1617,9 @@
       canChi,
       hourBranch,
       gender,
-      time
+      time,
+      chartLunarMonth,
+      npaLeapShift
 
     };
 
@@ -1617,7 +1655,7 @@
 
     style.textContent = `
 
-      .birth-main-form {
+      .birth-main-form:not(.birth-thanh-chi) {
         width: min(520px, 94%);
 
         margin: 4px auto 8px;
@@ -1630,6 +1668,10 @@
           rgba(255,255,255,.32);
 
         color: #111;
+      }
+
+      .birth-thanh-chi {
+        color: #1f1a14;
       }
 
       .birth-form-title {
@@ -1793,20 +1835,28 @@
         margin: 8px auto 0;
         padding: 7px 12px;
 
-        border: 1px solid #755f35;
-        border-radius: 4px;
+        border: 1px solid #7a1f12;
+        border-radius: 8px;
 
-        background: #f3e4bb;
+        background:
+          linear-gradient(
+            180deg,
+            #b53722,
+            #7a1f12
+          );
+
+        color: #fff8ef;
 
         font: inherit;
         font-size: 13px;
         font-weight: 700;
+        letter-spacing: 0.06em;
 
         cursor: pointer;
       }
 
       .birth-submit:hover {
-        background: #ead59b;
+        filter: brightness(1.05);
       }
 
       .birth-result {
@@ -1949,213 +1999,160 @@
 
 
     box.className =
-      "birth-main-form";
+      "birth-main-form birth-thanh-chi";
 
 
     box.innerHTML = `
 
-      <div class="birth-form-title">
-        THÔNG TIN SINH
-      </div>
+      <div class="thanh-chi-roll thanh-chi-roll--left" aria-hidden="true"></div>
 
+      <div class="thanh-chi-sheet">
+        <div class="thanh-chi-meander thanh-chi-meander--top" aria-hidden="true"></div>
 
-      <div class="birth-mode-row">
-
-        <label>
-          <input
-            type="radio"
-            name="birthCalendarMode"
-            value="solar"
-            checked
-          >
-          Dương lịch
-        </label>
-
-        <label>
-          <input
-            type="radio"
-            name="birthCalendarMode"
-            value="lunar"
-          >
-          Âm lịch
-        </label>
-
-      </div>
-
-
-      <div class="birth-date-row">
-
-        <div class="birth-form-field">
-
-          <label for="birthInputDay">
-            Ngày
-          </label>
-
-          <input
-            id="birthInputDay"
-            type="number"
-            min="1"
-            max="31"
-            value="7"
-          >
-
+        <div class="thanh-chi-banner">
+          <span class="thanh-chi-cloud" aria-hidden="true"></span>
+          <h2 class="birth-form-title">Lập lá số Tử Vi</h2>
+          <span class="thanh-chi-cloud" aria-hidden="true"></span>
         </div>
 
+        <div class="thanh-chi-body">
+          <div class="thanh-chi-yin-yang" aria-hidden="true"></div>
 
-        <div class="birth-form-field">
-
-          <label for="birthInputMonth">
-            Tháng
-          </label>
-
-          <input
-            id="birthInputMonth"
-            type="number"
-            min="1"
-            max="12"
-            value="2"
-          >
-
-        </div>
-
-
-        <div class="
-          birth-form-field
-          birth-year-field
-        ">
-
-          <label for="birthInputYear">
-            Năm
-          </label>
-
-          <input
-            id="birthInputYear"
-            type="number"
-            min="1800"
-            max="2200"
-            value="2002"
-          >
-
-        </div>
-
-      </div>
-
-
-      <div class="birth-extra-row">
-
-        <div class="birth-form-field">
-
-          <label>
-            Giờ sinh
-          </label>
-
-          <!--
-            Giữ input cũ để tương thích API.
-          -->
-          <input
-            id="birthInputTime"
-            type="time"
-            value="12:00"
-            hidden
-          >
-
-          <div class="birth-time-24-box">
-
-            <select
-              id="birthInputHour24"
-              aria-label="Giờ sinh"
-            >
-              ${buildNumberOptions(
-                0,
-                23,
-                12
-              )}
-            </select>
-
-            <span class="birth-time-24-colon">
-              :
-            </span>
-
-            <select
-              id="birthInputMinute24"
-              aria-label="Phút sinh"
-            >
-              ${buildNumberOptions(
-                0,
-                59,
-                0
-              )}
-            </select>
-
-          </div>
-
-          <div class="birth-time-24-note">
-            Giờ 24h • 00:00–23:59
-          </div>
-
-        </div>
-
-
-        <div class="birth-form-field">
-
-          <label>
-            Giới tính
-          </label>
-
-          <div class="birth-gender-box">
-
+          <div class="birth-mode-row">
             <label>
               <input
                 type="radio"
-                name="birthGender"
-                value="Nam"
+                name="birthCalendarMode"
+                value="solar"
                 checked
               >
-              Nam
+              Dương lịch
             </label>
-
             <label>
               <input
                 type="radio"
-                name="birthGender"
-                value="Nữ"
+                name="birthCalendarMode"
+                value="lunar"
               >
-              Nữ
+              Âm lịch
             </label>
-
           </div>
 
+          <div class="birth-date-row">
+            <div class="birth-form-field">
+              <label for="birthInputDay">Ngày</label>
+              <input
+                id="birthInputDay"
+                type="number"
+                min="1"
+                max="31"
+                value="7"
+              >
+            </div>
+            <div class="birth-form-field">
+              <label for="birthInputMonth">Tháng</label>
+              <input
+                id="birthInputMonth"
+                type="number"
+                min="1"
+                max="12"
+                value="2"
+              >
+            </div>
+            <div class="birth-form-field birth-year-field">
+              <label for="birthInputYear">Năm</label>
+              <input
+                id="birthInputYear"
+                type="number"
+                min="1800"
+                max="2200"
+                value="2002"
+              >
+            </div>
+          </div>
+
+          <div class="birth-extra-row">
+            <div class="birth-form-field">
+              <label>Giờ sinh</label>
+              <input
+                id="birthInputTime"
+                type="time"
+                value="12:00"
+                hidden
+              >
+              <div class="birth-time-24-box">
+                <select
+                  id="birthInputHour24"
+                  aria-label="Giờ sinh"
+                >
+                  ${buildNumberOptions(0, 23, 12)}
+                </select>
+                <span class="birth-time-24-colon">:</span>
+                <select
+                  id="birthInputMinute24"
+                  aria-label="Phút sinh"
+                >
+                  ${buildNumberOptions(0, 59, 0)}
+                </select>
+              </div>
+              <div class="birth-time-24-note">
+                Giờ 24h • 00:00–23:59
+              </div>
+            </div>
+
+            <div class="birth-form-field">
+              <label>Giới tính</label>
+              <div class="birth-gender-box">
+                <label>
+                  <input
+                    type="radio"
+                    name="birthGender"
+                    value="Nam"
+                    checked
+                  >
+                  Nam
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="birthGender"
+                    value="Nữ"
+                  >
+                  Nữ
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <label
+            id="birthLeapRow"
+            class="birth-leap-row"
+          >
+            <input
+              id="birthLeapMonth"
+              type="checkbox"
+            >
+            Tháng nhuận
+          </label>
+
+          <button
+            id="buildBirthChart"
+            class="birth-submit"
+            type="button"
+          >
+            LẬP LÁ SỐ
+          </button>
+
+          <div
+            id="birthFormResult"
+            class="birth-result"
+          ></div>
         </div>
 
+        <div class="thanh-chi-meander thanh-chi-meander--bottom" aria-hidden="true"></div>
       </div>
 
-
-      <label
-        id="birthLeapRow"
-        class="birth-leap-row"
-      >
-        <input
-          id="birthLeapMonth"
-          type="checkbox"
-        >
-
-        Tháng nhuận
-      </label>
-
-
-      <button
-        id="buildBirthChart"
-        class="birth-submit"
-        type="button"
-      >
-        LẬP LÁ SỐ
-      </button>
-
-
-      <div
-        id="birthFormResult"
-        class="birth-result"
-      ></div>
+      <div class="thanh-chi-roll thanh-chi-roll--right" aria-hidden="true"></div>
     `;
 
 
@@ -2367,10 +2364,527 @@
 
 
   /* =====================================================
-     22. LẬP LÁ SỐ
+     22. ĐIỀU HƯỚNG TRANG CHỦ / LÁ SỐ
   ===================================================== */
 
-  function buildChartFromBirthForm() {
+  const VIEW_STORAGE_KEY =
+    "tuvi:view";
+
+
+  const BIRTH_STORAGE_KEY =
+    "tuvi:birth";
+
+
+  function isChartViewActive() {
+
+    return (
+      document.body.classList.contains(
+        "is-chart"
+      )
+    );
+
+  }
+
+
+  function saveBirthForm(
+    data = readForm()
+  ) {
+
+    try {
+
+      localStorage.setItem(
+        BIRTH_STORAGE_KEY,
+        JSON.stringify(
+          data
+        )
+      );
+
+    } catch (_) {}
+
+  }
+
+
+  function loadBirthForm() {
+
+    try {
+
+      const raw =
+        localStorage.getItem(
+          BIRTH_STORAGE_KEY
+        );
+
+
+      if (!raw) {
+        return null;
+      }
+
+
+      return JSON.parse(
+        raw
+      );
+
+    } catch (_) {
+
+      return null;
+
+    }
+
+  }
+
+
+  function applyBirthFormData(
+    data
+  ) {
+
+    if (!data) {
+      return false;
+    }
+
+
+    const modeInput =
+      document.querySelector(
+        `input[name="birthCalendarMode"][value="${
+          data.mode === "lunar"
+            ? "lunar"
+            : "solar"
+        }"]`
+      );
+
+
+    if (modeInput) {
+      modeInput.checked =
+        true;
+    }
+
+
+    const dayEl =
+      document.getElementById(
+        "birthInputDay"
+      );
+
+
+    const monthEl =
+      document.getElementById(
+        "birthInputMonth"
+      );
+
+
+    const yearEl =
+      document.getElementById(
+        "birthInputYear"
+      );
+
+
+    if (
+      dayEl &&
+      Number.isFinite(
+        data.day
+      )
+    ) {
+      dayEl.value =
+        data.day;
+    }
+
+
+    if (
+      monthEl &&
+      Number.isFinite(
+        data.month
+      )
+    ) {
+      monthEl.value =
+        data.month;
+    }
+
+
+    if (
+      yearEl &&
+      Number.isFinite(
+        data.year
+      )
+    ) {
+      yearEl.value =
+        data.year;
+    }
+
+
+    if (
+      typeof data.time ===
+      "string" &&
+      /^\d{2}:\d{2}$/.test(
+        data.time
+      )
+    ) {
+
+      const [
+        hh,
+        mm
+      ] =
+        data.time.split(
+          ":"
+        );
+
+
+      const hourEl =
+        document.getElementById(
+          "birthInputHour24"
+        );
+
+
+      const minuteEl =
+        document.getElementById(
+          "birthInputMinute24"
+        );
+
+
+      if (hourEl) {
+        hourEl.value =
+          String(
+            Number(
+              hh
+            )
+          );
+      }
+
+
+      if (minuteEl) {
+        minuteEl.value =
+          String(
+            Number(
+              mm
+            )
+          );
+      }
+
+
+      syncLegacyTimeInput();
+
+    }
+
+
+    const genderInput =
+      document.querySelector(
+        `input[name="birthGender"][value="${
+          data.gender === "Nữ"
+            ? "Nữ"
+            : "Nam"
+        }"]`
+      );
+
+
+    if (genderInput) {
+      genderInput.checked =
+        true;
+    }
+
+
+    const leapEl =
+      document.getElementById(
+        "birthLeapMonth"
+      );
+
+
+    if (leapEl) {
+      leapEl.checked =
+        Boolean(
+          data.leap
+        );
+    }
+
+
+    updateCalendarModeUI();
+
+
+    syncGenderToEngine(
+      data.gender === "Nữ"
+        ? "Nữ"
+        : "Nam"
+    );
+
+
+    return true;
+
+  }
+
+
+  function saveViewYearMonth() {
+
+    try {
+
+      const year =
+        document.getElementById(
+          "viewYear"
+        )?.value;
+
+
+      const month =
+        document.getElementById(
+          "viewMonth"
+        )?.value;
+
+
+      localStorage.setItem(
+        "tuvi:view-year",
+        year
+        || ""
+      );
+
+
+      localStorage.setItem(
+        "tuvi:view-month",
+        month
+        || ""
+      );
+
+    } catch (_) {}
+
+  }
+
+
+  function restoreViewYearMonth() {
+
+    try {
+
+      const year =
+        localStorage.getItem(
+          "tuvi:view-year"
+        );
+
+
+      const month =
+        localStorage.getItem(
+          "tuvi:view-month"
+        );
+
+
+      const yearEl =
+        document.getElementById(
+          "viewYear"
+        );
+
+
+      const monthEl =
+        document.getElementById(
+          "viewMonth"
+        );
+
+
+      if (
+        yearEl &&
+        year
+      ) {
+        yearEl.value =
+          year;
+      }
+
+
+      if (
+        monthEl &&
+        month
+      ) {
+        monthEl.value =
+          month;
+      }
+
+    } catch (_) {}
+
+  }
+
+
+  function updateChartBirthSummary(
+    state
+  ) {
+
+    const body =
+      document.getElementById(
+        "chartBirthBody"
+      );
+
+
+    if (
+      !body ||
+      !state
+    ) {
+      return;
+    }
+
+
+    const solarText =
+      state.solar
+        ? `${pad2(state.solar.day)}/${pad2(state.solar.month)}/${state.solar.year}`
+        : "—";
+
+
+    const leapText =
+      state.lunar?.leap
+        ? " nhuận"
+        : "";
+
+
+    const lunarText =
+      state.lunar
+        ? `${state.lunar.day}/${state.lunar.month}${leapText}/${state.lunar.year}`
+        : "—";
+
+
+    const canChiText =
+      state.canChi
+        ? `${state.canChi.stem} ${state.canChi.branch}`
+        : "";
+
+
+    const hourText =
+      state.hourBranch
+      || state.time
+      || "—";
+
+
+    body.innerHTML = `
+      <div><strong>${state.gender || ""}</strong>${canChiText ? ` • ${canChiText}` : ""}</div>
+      <div>Dương: ${solarText}</div>
+      <div>Âm: ${lunarText}</div>
+      <div>Giờ: ${hourText}</div>
+    `;
+
+  }
+
+
+  function rememberView(name) {
+
+    try {
+
+      localStorage.setItem(
+        VIEW_STORAGE_KEY,
+        name
+      );
+
+
+      sessionStorage.setItem(
+        VIEW_STORAGE_KEY,
+        name
+      );
+
+    } catch (_) {}
+
+  }
+
+
+  function showFrontView() {
+
+    document
+      .getElementById("gateView")
+      ?.classList.remove("is-hidden");
+
+    document
+      .getElementById("chartView")
+      ?.classList.add("is-hidden");
+
+    document.body.classList.remove(
+      "is-chart",
+      "has-luan-scroll"
+    );
+
+    document.body.classList.add(
+      "is-home"
+    );
+
+    rememberView("gate");
+
+    window.scrollTo(0, 0);
+
+  }
+
+
+  function showGateView() {
+
+    showFrontView();
+
+  }
+
+
+  function showHomeView() {
+
+    showFrontView();
+
+  }
+
+
+  function showChartView() {
+
+    const home =
+      document.getElementById(
+        "homeView"
+      );
+
+    const chart =
+      document.getElementById(
+        "chartView"
+      );
+
+
+    document
+      .getElementById("gateView")
+      ?.classList.add("is-hidden");
+
+    home?.classList.add(
+      "is-hidden"
+    );
+
+    chart?.classList.remove(
+      "is-hidden"
+    );
+
+
+    document.body.classList.remove(
+      "is-home"
+    );
+
+    document.body.classList.add(
+      "is-chart"
+    );
+
+
+    rememberView("chart");
+
+
+    /*
+       Chart layout phụ thuộc kích thước thật —
+       ép engine vẽ lại + neo lại TUẦN/TRIỆT.
+    */
+
+    requestAnimationFrame(
+      () => {
+
+        window.dispatchEvent(
+          new Event(
+            "resize"
+          )
+        );
+
+
+        document.dispatchEvent(
+          new CustomEvent(
+            "tuvi:chart-shown"
+          )
+        );
+
+      }
+    );
+
+  }
+
+
+  /* =====================================================
+     23. LẬP LÁ SỐ
+  ===================================================== */
+
+  function buildChartFromBirthForm(
+    options = {}
+  ) {
+
+    const openChart =
+      options.openChart === true;
+
 
     const {
       mode,
@@ -2394,7 +2908,7 @@
         "Ngày tháng năm không hợp lệ."
       );
 
-      return;
+      return false;
 
     }
 
@@ -2408,7 +2922,7 @@
         "Tháng phải từ 1 đến 12."
       );
 
-      return;
+      return false;
 
     }
 
@@ -2422,7 +2936,7 @@
         "Ngày không hợp lệ."
       );
 
-      return;
+      return false;
 
     }
 
@@ -2451,7 +2965,7 @@
           "Ngày Dương lịch không tồn tại."
         );
 
-        return;
+        return false;
 
       }
 
@@ -2487,7 +3001,7 @@
           "Ngày Âm lịch chỉ từ 1 đến 30."
         );
 
-        return;
+        return false;
 
       }
 
@@ -2507,7 +3021,7 @@
           "Tháng nhuận này không tồn tại trong năm đã nhập."
         );
 
-        return;
+        return false;
 
       }
 
@@ -2537,7 +3051,7 @@
           "Ngày Âm lịch không tồn tại."
         );
 
-        return;
+        return false;
 
       }
 
@@ -2570,6 +3084,11 @@
     );
 
 
+    updateChartBirthSummary(
+      state
+    );
+
+
     /*
        Báo các engine phía sau.
     */
@@ -2584,11 +3103,38 @@
       )
     );
 
+
+    saveBirthForm({
+      mode,
+      day,
+      month,
+      year,
+      time,
+      gender,
+      leap
+    });
+
+
+    saveViewYearMonth();
+
+
+    if (
+      openChart ||
+      isChartViewActive()
+    ) {
+
+      showChartView();
+
+    }
+
+
+    return true;
+
   }
 
 
   /* =====================================================
-     23. AUTO BUILD
+     24. AUTO BUILD
   ===================================================== */
 
   let autoBuildTimer =
@@ -2598,6 +3144,18 @@
   function scheduleAutoBuild(
     delay = 220
   ) {
+
+    /*
+       Chỉ rebuild khi đang xem lá số.
+       Trang chủ chỉ lập khi bấm nút.
+    */
+
+    if (
+      !isChartViewActive()
+    ) {
+      return;
+    }
+
 
     clearTimeout(
       autoBuildTimer
@@ -2620,7 +3178,9 @@
   }
 
 
-  function flushAutoBuild() {
+  function flushAutoBuild(
+    openChart = true
+  ) {
 
     clearTimeout(
       autoBuildTimer
@@ -2631,13 +3191,17 @@
       null;
 
 
-    buildChartFromBirthForm();
+    return buildChartFromBirthForm(
+      {
+        openChart
+      }
+    );
 
   }
 
 
   /* =====================================================
-     24. EVENTS
+     25. EVENTS
   ===================================================== */
 
   function bindEvents() {
@@ -2781,8 +3345,135 @@
       )
       ?.addEventListener(
         "click",
-        flushAutoBuild
+        () =>
+          flushAutoBuild(
+            true
+          )
       );
+
+
+    document
+      .getElementById(
+        "editBirthInfo"
+      )
+      ?.addEventListener(
+        "click",
+        () =>
+          showHomeView()
+      );
+
+
+    document
+      .getElementById("openBirthForm")
+      ?.addEventListener(
+        "click",
+        () =>
+          showHomeView()
+      );
+
+
+    document
+      .getElementById("backToGate")
+      ?.addEventListener(
+        "click",
+        () =>
+          showGateView()
+      );
+
+
+    document
+      .getElementById("chartBrandHomeBtn")
+      ?.addEventListener(
+        "click",
+        () =>
+          showGateView()
+      );
+
+
+    const toolBar =
+      document.getElementById(
+        "appToolBar"
+      );
+
+
+    if (
+      toolBar &&
+      toolBar.dataset.bound !== "1"
+    ) {
+
+      toolBar.dataset.bound = "1";
+
+      toolBar.addEventListener(
+        "click",
+        event => {
+          const btn =
+            event.target.closest(
+              "[data-tool]"
+            );
+
+          if (!btn) {
+            return;
+          }
+
+          const tool =
+            btn.dataset.tool;
+
+          if (tool === "van-nien") {
+            if (
+              typeof window.VanNien
+                ?.openModal ===
+              "function"
+            ) {
+              window.VanNien.openModal();
+            } else {
+              showGateView();
+            }
+            return;
+          }
+
+          const labels = {
+            "kinh-dich":
+              "Quẻ Kinh Dịch",
+            "xin-xam":
+              "Xin xăm Mẫu Tứ Phủ",
+            "tu-tru":
+              "Lập lá Tứ Trụ",
+            "bat-tu":
+              "Bát Tự",
+            "phong-thuy":
+              "Phong thủy"
+          };
+
+          window.alert(
+            (labels[tool] ||
+              "Công cụ") +
+              " đang được chuẩn bị — sắp ra mắt."
+          );
+        }
+      );
+
+    }
+
+
+    document.addEventListener(
+      "change",
+      event => {
+
+        const id =
+          event.target?.id;
+
+
+        if (
+          id === "viewYear" ||
+          id === "viewMonth"
+        ) {
+
+          saveViewYearMonth();
+
+        }
+
+      }
+    );
 
 
     document
@@ -2815,7 +3506,9 @@
 
           event.preventDefault();
 
-          flushAutoBuild();
+          flushAutoBuild(
+            true
+          );
 
         }
       );
@@ -2824,7 +3517,7 @@
 
 
   /* =====================================================
-     25. INIT
+     26. INIT
   ===================================================== */
 
   function init() {
@@ -2834,6 +3527,14 @@
     createBirthForm();
 
     hideEngineControls();
+
+    /*
+       Khôi phục form đã lưu trước khi bind/build.
+    */
+
+    applyBirthFormData(
+      loadBirthForm()
+    );
 
     updateCalendarModeUI();
 
@@ -2847,16 +3548,122 @@
     );
 
 
-    /*
-       Defer nhẹ để stars / lưu niên /
-       van-footer kịp bind event trước khi
-       lập lá số lần đầu theo form.
-    */
+    let savedView =
+      "home";
 
-    setTimeout(
-      buildChartFromBirthForm,
-      30
-    );
+
+    try {
+
+      savedView =
+        sessionStorage.getItem(
+          VIEW_STORAGE_KEY
+        )
+        || localStorage.getItem(
+          VIEW_STORAGE_KEY
+        )
+        || "home";
+
+    } catch (_) {}
+
+
+    if (
+      savedView === "chart"
+    ) {
+
+      /*
+         Defer nhẹ để stars / lưu niên /
+         van-footer kịp bind event trước.
+      */
+
+      setTimeout(
+        () => {
+
+          restoreViewYearMonth();
+
+
+          const ok =
+            flushAutoBuild(
+              true
+            );
+
+
+          if (!ok) {
+            showHomeView();
+            return;
+          }
+
+
+          /*
+             viewYear/viewMonth mount sau engine —
+             restore lại rồi kích hoạt đổi năm/tháng.
+          */
+
+          setTimeout(
+            () => {
+
+              restoreViewYearMonth();
+
+
+              document
+                .getElementById(
+                  "viewYear"
+                )
+                ?.dispatchEvent(
+                  new Event(
+                    "change",
+                    {
+                      bubbles: true
+                    }
+                  )
+                );
+
+
+              document
+                .getElementById(
+                  "viewMonth"
+                )
+                ?.dispatchEvent(
+                  new Event(
+                    "change",
+                    {
+                      bubbles: true
+                    }
+                  )
+                );
+
+
+              saveViewYearMonth();
+
+
+              document.dispatchEvent(
+                new CustomEvent(
+                  "tuvi:chart-shown"
+                )
+              );
+
+            },
+            80
+          );
+
+        },
+        30
+      );
+
+    }
+
+    else if (
+      savedView === "form"
+    ) {
+
+      showHomeView();
+
+    }
+
+    else {
+
+      showGateView();
+
+    }
 
   }
 
@@ -2884,8 +3691,34 @@
 
 
   /* =====================================================
-     26. API
+     27. API
   ===================================================== */
+
+  function restoreFromSavedPayload(payload, openChart = true) {
+    if (!payload || typeof payload !== "object") {
+      return false;
+    }
+
+    const ok = applyBirthFormData({
+      mode: payload.mode === "lunar" ? "lunar" : "solar",
+      day: Number(payload.day),
+      month: Number(payload.month),
+      year: Number(payload.year),
+      time: String(payload.time || "07:00"),
+      gender: payload.gender === "Nữ" ? "Nữ" : "Nam",
+      leap: !!payload.leap
+    });
+
+    if (!ok && ok !== undefined) {
+      /* applyBirthFormData returns false only when !data */
+    }
+
+    updateCalendarModeUI();
+
+    return buildChartFromBirthForm({
+      openChart: !!openChart
+    });
+  }
 
   window.BirthFormEngine = {
 
@@ -2898,15 +3731,39 @@
     timeToBranch,
 
     build:
-      flushAutoBuild,
+      () =>
+        flushAutoBuild(
+          true
+        ),
 
     scheduleBuild:
       scheduleAutoBuild,
 
+    showHome:
+      showHomeView,
+
+    showGate:
+      showGateView,
+
+    showChart:
+      showChartView,
+
     getState:
       () =>
         window.birthChartState
-        || null
+        || null,
+
+    restoreFromSaved:
+      restoreFromSavedPayload,
+
+    readFormForSave:
+      () => {
+        try {
+          return readForm();
+        } catch {
+          return null;
+        }
+      }
 
   };
 

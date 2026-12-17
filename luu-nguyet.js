@@ -377,7 +377,11 @@
 
       selectedMonth: 1,
       selectedBranch: "",
-      selectedPalace: ""
+      selectedPalace: "",
+
+      selectedDay: 1,
+      selectedDayBranch: "",
+      selectedDayPalace: ""
     };
 
   }
@@ -534,6 +538,71 @@
       );
 
 
+    const selectedDay =
+      Number(
+        getValue(
+          "viewDay",
+          1
+        )
+      );
+
+
+    const selectedDayBranch =
+      state.firstMonthBranch
+        ? moveBranch(
+          state.firstMonthBranch,
+          Math.max(
+            0,
+            (
+              Number.isFinite(
+                selectedDay
+              )
+                ? selectedDay
+                : 1
+            ) - 1
+          )
+        )
+        : "";
+
+
+    const selectedDayPalace =
+      selectedDayBranch
+        ? (
+          typeof palaceByBranch !== "undefined"
+            ? palaceByBranch[selectedDayBranch] || ""
+            : ""
+        )
+        : "";
+
+
+    document
+      .querySelectorAll(
+        ".palace[data-branch]"
+      )
+      .forEach(
+        palace => {
+
+          palace.classList.toggle(
+            "is-luu-nguyet-origin",
+            palace.dataset.branch === selectedBranch
+          );
+
+
+          palace.classList.toggle(
+            "is-tieu-han-origin",
+            palace.dataset.branch === state.tieuHanBranch
+          );
+
+
+          palace.classList.toggle(
+            "is-luu-nhat-origin",
+            palace.dataset.branch === selectedDayBranch
+          );
+
+        }
+      );
+
+
     const info =
       document.getElementById(
         "viewMonthInfo"
@@ -550,6 +619,22 @@
     }
 
 
+    const dayInfo =
+      document.getElementById(
+        "viewDayInfo"
+      );
+
+
+    if (dayInfo) {
+
+      dayInfo.textContent =
+        selectedDayBranch
+          ? `→ ${selectedDayPalace} (${selectedDayBranch})`
+          : "";
+
+    }
+
+
     state.selectedMonth =
       selectedMonth;
 
@@ -561,12 +646,138 @@
     state.selectedPalace =
       selectedPalace;
 
+
+    state.selectedDay =
+      Number.isFinite(
+        selectedDay
+      )
+        ? selectedDay
+        : 1;
+
+
+    state.selectedDayBranch =
+      selectedDayBranch;
+
+
+    state.selectedDayPalace =
+      selectedDayPalace;
+
+
+    state.tieuHanPalace =
+      state.tieuHanBranch
+        ? (
+          typeof palaceByBranch !== "undefined"
+            ? palaceByBranch[state.tieuHanBranch] || ""
+            : ""
+        )
+        : "";
+
+
+    state.viewYear =
+      Number(
+        getValue(
+          "viewYear",
+          0
+        )
+      )
+      || null;
+
   }
 
 
   /* =====================================================
      10. TẠO CONTROL THÁNG XEM
   ===================================================== */
+
+  function createDaySelect() {
+
+    if (
+      document.getElementById(
+        "viewDay"
+      )
+    ) {
+
+      return;
+
+    }
+
+
+    const field =
+      document.createElement(
+        "div"
+      );
+
+
+    field.className =
+      "demo-control";
+
+
+    field.innerHTML = `
+      <label for="viewDay">
+        Ngày xem (âm):
+      </label>
+
+      <select id="viewDay">
+        ${
+          Array
+            .from(
+              { length: 30 },
+              (_, index) => {
+                const day = index + 1;
+                return `<option value="${day}">Ngày ${day}</option>`;
+              }
+            )
+            .join("")
+        }
+      </select>
+
+      <span id="viewDayInfo" class="view-month-info"></span>
+    `;
+
+
+    const monthField =
+      document
+        .getElementById(
+          "viewMonth"
+        )
+        ?.closest(
+          ".demo-control, .annual-year-control"
+        );
+
+
+    const mount =
+      monthField?.parentElement
+      ||
+      document.querySelector(
+        ".demo-controls, .chart-controls, #chartControls"
+      )
+      ||
+      document.body;
+
+
+    if (
+      monthField
+      &&
+      monthField.nextSibling
+    ) {
+
+      mount.insertBefore(
+        field,
+        monthField.nextSibling
+      );
+
+    }
+
+    else {
+
+      mount.appendChild(
+        field
+      );
+
+    }
+
+  }
+
 
   function createMonthSelect() {
 
@@ -575,6 +786,8 @@
         "viewMonth"
       )
     ) {
+
+      createDaySelect();
 
       return;
     }
@@ -592,7 +805,7 @@
 
     field.innerHTML = `
       <label for="viewMonth">
-        Tháng xem:
+        Tháng xem (âm):
       </label>
 
       <select id="viewMonth">
@@ -667,6 +880,9 @@
       );
 
     }
+
+
+    createDaySelect();
 
   }
 
@@ -803,12 +1019,26 @@
     );
 
 
+    document.dispatchEvent(
+      new CustomEvent(
+        "tuvi:daily-updated",
+        {
+          detail:
+            state
+        }
+      )
+    );
+
+
     console.info(
       "[Lưu Nguyệt]",
       "Tiểu Hạn:",
       state.tieuHanBranch,
       "| Th.1:",
-      state.firstMonthBranch
+      state.firstMonthBranch,
+      "| Ngày:",
+      state.selectedDay,
+      state.selectedDayBranch
     );
 
   }
@@ -876,6 +1106,31 @@
       ?.addEventListener(
         "change",
         refreshSelectedMonthOnly
+      );
+
+
+    document
+      .getElementById(
+        "viewDay"
+      )
+      ?.addEventListener(
+        "change",
+        () => {
+
+          refreshSelectedMonthOnly();
+
+
+          document.dispatchEvent(
+            new CustomEvent(
+              "tuvi:daily-selected",
+              {
+                detail:
+                  window.luuNguyetState
+              }
+            )
+          );
+
+        }
       );
 
 

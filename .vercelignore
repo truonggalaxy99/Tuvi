@@ -1,0 +1,13 @@
+docs/
+docs/**
+*.pdf
+*.png
+!assets/ngoc-ty.png
+_npa1953-preview/
+_npa1953-preview/**
+.DS_Store
+Thumbs.db
+node_modules/
+.env
+.env.*
+*.log

@@ -312,9 +312,15 @@
       "Thiên Đồng"
     ],
 
+    /*
+       Tân (chuẩn Toàn Thư):
+       Cự Môn → Lộc, Thái Dương → Quyền,
+       Văn Khúc → Khoa, Văn Xương → Kỵ
+       (khớp stars.js nguyên cục)
+    */
     Tân: [
       "Cự Môn",
-      "Thiên Lương",
+      "Thái Dương",
       "Văn Khúc",
       "Văn Xương"
     ],
