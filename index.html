@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f7f1e4">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20260305w">
+  <link rel="stylesheet" href="style.css?v=20260305x">
 </head>
 
 <body>
@@ -606,7 +606,7 @@
   <script src="palace-meta.js?v=20260305t"></script>
   <script src="menh-than.js?v=20260301k"></script>
   <script src="dai-van.js?v=20260301k"></script>
-  <script src="stars.js?v=20260305w"></script>
+  <script src="stars.js?v=20260305x"></script>
   <script src="luu-nien.js?v=20260301o"></script>
   <script src="luu-nguyet.js?v=20260301m"></script>
   <script src="birth-form.js?v=20260305m"></script>
@@ -711,11 +711,11 @@
   <aside class="chart-nudge" id="chartNudge" aria-label="Chỉnh vị trí chữ">
     <button type="button" class="chart-nudge-toggle" id="chartNudgeToggle" aria-expanded="false">Chỉnh chữ</button>
     <div class="chart-nudge-panel" id="chartNudgePanel" hidden>
-      <label>Trên Triệt <output data-for="ttUpper">3.5</output>
-        <input id="ttUpper" type="range" min="0" max="16" step="0.5" value="3.5">
+      <label>Trên Triệt <output data-for="ttUpper">10</output>
+        <input id="ttUpper" type="range" min="0" max="20" step="0.5" value="10">
       </label>
-      <label>Dưới Triệt <output data-for="ttLower">3.5</output>
-        <input id="ttLower" type="range" min="0" max="16" step="0.5" value="3.5">
+      <label>Dưới Triệt <output data-for="ttLower">10</output>
+        <input id="ttLower" type="range" min="0" max="20" step="0.5" value="10">
       </label>
       <label>Tên cung ↔ <output data-for="nameX">0</output>
         <input id="nameX" type="range" min="-20" max="20" step="0.5" value="0">
@@ -769,7 +769,7 @@
       const root = document.documentElement;
       const panel = document.getElementById("chartNudgePanel");
       const toggle = document.getElementById("chartNudgeToggle");
-      const KEY = "tuvi-chart-nudge";
+      const KEY = "tuvi-chart-nudge-2";
       const fields = {
         ttUpper: ["--tt-gap-upper", "px"],
         ttLower: ["--tt-gap-lower", "px"],
@@ -781,8 +781,8 @@
         footY: ["--nudge-footer-y", "px"]
       };
       const defaults = {
-        ttUpper: "3.5",
-        ttLower: "3.5",
+        ttUpper: "10",
+        ttLower: "10",
         nameX: "0",
         canX: "0",
         ageX: "0",
