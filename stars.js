@@ -3116,7 +3116,7 @@
           min-width: 40px !important;
           height: 14px !important;
           padding: 0 5px !important;
-          font-size: 4px !important;
+          font-size: 5px !important;
           letter-spacing: 0.04em !important;
         }
 

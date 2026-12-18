@@ -762,9 +762,12 @@ function renderPalaces() {
         element.innerHTML = `
           <div class="palace-header">
 
-            <span class="branch-name">
-              ${branch}
-            </span>
+            <div class="palace-can-chi">
+              <span class="branch-name">
+                ${branch}
+              </span>
+              <span class="palace-element"></span>
+            </div>
 
             <span class="palace-name">
               ${palaceName}

@@ -386,44 +386,36 @@ function decorateOnePalace(
 
 
   /* -----------------------------------------------------
-     +THỦY / -KIM / +MỘC...
+     +THỦY / -KIM / +MỘC... dưới con giáp
   ----------------------------------------------------- */
 
-  const palaceBody =
-    palace.querySelector(
-      ".palace-body"
-    );
-
-
-  if (!palaceBody) {
-    return;
-  }
-
-
   let elementLabel =
-    palaceBody.querySelector(
+    palace.querySelector(
       ".palace-element"
     );
 
-
-  /*
-     Không xóa rồi tạo lại mỗi lần.
-     Nếu đã có thì chỉ cập nhật text.
-  */
 
   if (!elementLabel) {
 
     elementLabel =
       document.createElement(
-        "div"
+        "span"
       );
-
 
     elementLabel.className =
       "palace-element";
 
+  }
 
-    palaceBody.prepend(
+
+  if (
+    branchName &&
+    elementLabel.previousElementSibling !==
+      branchName
+  ) {
+
+    branchName.insertAdjacentElement(
+      "afterend",
       elementLabel
     );
 
