@@ -8322,6 +8322,23 @@ body.is-bat-tu .bt-chart-wrap {
     display: none !important;
   }
 
+  .co-form-dismiss {
+    display: block !important;
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    color: #7a241a;
+    font-family: "Be Vietnam Pro", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
   .kd-row--3 {
     grid-template-columns: 1fr 1fr 1fr;
   }
@@ -8605,6 +8622,10 @@ body.is-bat-tu .bt-chart-wrap {
   background: transparent;
   box-shadow: none;
   overflow: visible;
+}
+
+.co-form-dismiss {
+  display: none;
 }
 
 .co-tool-modal.is-thanh-chi .co-tool-modal-close {
