@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f7f1e4">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20260305x">
+  <link rel="stylesheet" href="style.css?v=20260305y">
 </head>
 
 <body>
@@ -606,7 +606,7 @@
   <script src="palace-meta.js?v=20260305t"></script>
   <script src="menh-than.js?v=20260301k"></script>
   <script src="dai-van.js?v=20260301k"></script>
-  <script src="stars.js?v=20260305x"></script>
+  <script src="stars.js?v=20260305y"></script>
   <script src="luu-nien.js?v=20260301o"></script>
   <script src="luu-nguyet.js?v=20260301m"></script>
   <script src="birth-form.js?v=20260305m"></script>
@@ -708,37 +708,6 @@
     <div id="cdChatSheetBody" class="cd-chat-sheet-body"></div>
   </div>
 
-  <aside class="chart-nudge" id="chartNudge" aria-label="Chỉnh vị trí chữ">
-    <button type="button" class="chart-nudge-toggle" id="chartNudgeToggle" aria-expanded="false">Chỉnh chữ</button>
-    <div class="chart-nudge-panel" id="chartNudgePanel" hidden>
-      <label>Trên Triệt <output data-for="ttUpper">10</output>
-        <input id="ttUpper" type="range" min="0" max="20" step="0.5" value="10">
-      </label>
-      <label>Dưới Triệt <output data-for="ttLower">10</output>
-        <input id="ttLower" type="range" min="0" max="20" step="0.5" value="10">
-      </label>
-      <label>Tên cung ↔ <output data-for="nameX">0</output>
-        <input id="nameX" type="range" min="-20" max="20" step="0.5" value="0">
-      </label>
-      <label>Con giáp ↔ <output data-for="canX">0</output>
-        <input id="canX" type="range" min="-20" max="20" step="0.5" value="0">
-      </label>
-      <label>Tuổi ↔ <output data-for="ageX">0</output>
-        <input id="ageX" type="range" min="-20" max="20" step="0.5" value="0">
-      </label>
-      <label>Chính tinh ↕ <output data-for="mainY">0</output>
-        <input id="mainY" type="range" min="-16" max="16" step="0.5" value="0">
-      </label>
-      <label>Phụ tinh ↔ <output data-for="auxX">0</output>
-        <input id="auxX" type="range" min="-20" max="20" step="0.5" value="0">
-      </label>
-      <label>ĐV · tràng sinh ↕ <output data-for="footY">0</output>
-        <input id="footY" type="range" min="-16" max="16" step="0.5" value="0">
-      </label>
-      <button type="button" id="chartNudgeReset">Đặt lại</button>
-    </div>
-  </aside>
-
   <script src="offline-net.js?v=20260301a"></script>
   <script src="native-bridge.js?v=20260301a"></script>
   <script src="supabase-config.js?v=20260301d"></script>
@@ -764,81 +733,6 @@
     }
   </script>
   <script src="chart-export.js?v=20260303e"></script>
-  <script>
-    (function () {
-      const root = document.documentElement;
-      const panel = document.getElementById("chartNudgePanel");
-      const toggle = document.getElementById("chartNudgeToggle");
-      const KEY = "tuvi-chart-nudge-2";
-      const fields = {
-        ttUpper: ["--tt-gap-upper", "px"],
-        ttLower: ["--tt-gap-lower", "px"],
-        nameX: ["--nudge-name-x", "px"],
-        canX: ["--nudge-canchi-x", "px"],
-        ageX: ["--nudge-age-x", "px"],
-        mainY: ["--nudge-main-y", "px"],
-        auxX: ["--nudge-aux-x", "px"],
-        footY: ["--nudge-footer-y", "px"]
-      };
-      const defaults = {
-        ttUpper: "10",
-        ttLower: "10",
-        nameX: "0",
-        canX: "0",
-        ageX: "0",
-        mainY: "0",
-        auxX: "0",
-        footY: "0"
-      };
-
-      function apply(id, value) {
-        const spec = fields[id];
-        if (!spec) return;
-        root.style.setProperty(spec[0], value + spec[1]);
-        const out = document.querySelector('output[data-for="' + id + '"]');
-        if (out) out.textContent = value;
-      }
-
-      function save() {
-        const data = {};
-        Object.keys(fields).forEach((id) => {
-          const input = document.getElementById(id);
-          if (input) data[id] = input.value;
-        });
-        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (_) {}
-      }
-
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
-
-      Object.keys(fields).forEach((id) => {
-        const input = document.getElementById(id);
-        if (!input) return;
-        if (saved[id] != null) input.value = saved[id];
-        apply(id, input.value);
-        input.addEventListener("input", () => {
-          apply(id, input.value);
-          save();
-        });
-      });
-
-      toggle?.addEventListener("click", () => {
-        const open = panel.hasAttribute("hidden");
-        panel.toggleAttribute("hidden", !open);
-        toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-
-      document.getElementById("chartNudgeReset")?.addEventListener("click", () => {
-        Object.keys(defaults).forEach((id) => {
-          const input = document.getElementById(id);
-          if (!input) return;
-          input.value = defaults[id];
-          apply(id, defaults[id]);
-        });
-        save();
-      });
-    })();
-  </script>
 
 </body>
 
