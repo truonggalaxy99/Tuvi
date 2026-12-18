@@ -3113,27 +3113,27 @@
       @media (max-width: 820px) and (not print) {
 
         .tuan-triet-marker {
-          min-width: 32px !important;
-          height: 11px !important;
-          padding: 0 3px !important;
-          font-size: 6px !important;
-          letter-spacing: 0.02em !important;
+          min-width: 40px !important;
+          height: 14px !important;
+          padding: 0 5px !important;
+          font-size: 8px !important;
+          letter-spacing: 0.04em !important;
         }
 
         .palace.tt-upper .palace-footer {
-          bottom: 11px !important;
+          bottom: 14px !important;
         }
 
         .palace.tt-lower {
-          padding-top: 10px !important;
+          padding-top: 13px !important;
         }
 
         .palace.tt-left .stars94-split {
-          padding-right: 18px !important;
+          padding-right: 22px !important;
         }
 
         .palace.tt-right .stars94-split {
-          padding-left: 18px !important;
+          padding-left: 22px !important;
         }
 
       }

@@ -1,5 +1,5 @@
 /* Service Worker — cache lõi để luận offline (web + hỗ trợ PWA) */
-const CACHE = "tuvi-core-v93";
+const CACHE = "tuvi-core-v94";
 const PRECACHE = [
   "./",
   "./index.html",
