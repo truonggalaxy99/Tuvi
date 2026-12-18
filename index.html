@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f7f1e4">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20260306o">
+  <link rel="stylesheet" href="style.css?v=20260306q">
 </head>
 
 <body>
@@ -191,23 +191,33 @@
           <span class="app-tool-label">Tìm hiểu với AI</span>
           <span class="app-tool-soon">Coming soon</span>
         </button>
-        <div class="relax-switch" id="relaxSwitch">
-          <button
-            type="button"
-            class="relax-toggle"
-            id="relaxToggle"
-            role="switch"
-            aria-checked="false"
-            title="Nền mưa bão, gió hoặc tuyết"
-          >
-            <span class="relax-toggle-track" aria-hidden="true"><span class="relax-toggle-knob"></span></span>
-            <span>Thư giãn</span>
-          </button>
-          <div class="relax-scenes" id="relaxScenes" hidden>
-            <button type="button" data-scene="mua" aria-pressed="true">Mưa bão</button>
-            <button type="button" data-scene="gio" aria-pressed="false">Gió</button>
-            <button type="button" data-scene="tuyet" aria-pressed="false">Tuyết</button>
-          </div>
+      </div>
+      <div class="relax-switch" id="relaxSwitch">
+        <button
+          type="button"
+          class="relax-toggle"
+          id="relaxToggle"
+          role="switch"
+          aria-checked="false"
+          title="Nền mưa bão, gió hoặc tuyết"
+        >
+          <span class="relax-toggle-track" aria-hidden="true"><span class="relax-toggle-knob"></span></span>
+          <span>Thư giãn</span>
+        </button>
+        <button
+          type="button"
+          class="relax-caret"
+          id="relaxCaret"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="relaxScenes"
+          title="Chọn thời tiết"
+          aria-label="Chọn thời tiết"
+        ></button>
+        <div class="relax-scenes" id="relaxScenes" role="menu" hidden>
+          <button type="button" role="menuitemradio" data-scene="mua" aria-checked="true">Mưa bão</button>
+          <button type="button" role="menuitemradio" data-scene="gio" aria-checked="false">Gió</button>
+          <button type="button" role="menuitemradio" data-scene="tuyet" aria-checked="false">Tuyết</button>
         </div>
       </div>
     </nav>
@@ -654,7 +664,7 @@
   <script src="van-footer.js?v=20260301m"></script>
   <script src="accuracy-check.js?v=20260301t"></script>
   <script src="decor.js?v=20260301z"></script>
-  <script src="relax-mode.js?v=20260306o"></script>
+  <script src="relax-mode.js?v=20260306p"></script>
   <script src="knowledge/menh-vtl-synth-rules.js?v=20260301ap"></script>
   <script src="knowledge/cung-vtl-synth-rules.js?v=20260301ao"></script>
   <script src="knowledge/dai-van-vtl-han-rules.js?v=20260301c"></script>

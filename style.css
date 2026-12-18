@@ -1551,12 +1551,20 @@ body.is-chart {
 }
 
 @media (min-width: 821px) {
+  .app-tool-bar-inner {
+    padding-left: 16px;
+    padding-right: 176px;
+  }
+
   .relax-switch {
     display: flex;
+    position: absolute;
+    top: 0;
+    right: 12px;
+    height: 100%;
     align-items: center;
-    gap: 6px;
-    flex: 0 0 auto;
-    margin-left: 4px;
+    gap: 4px;
+    z-index: 2;
   }
 
   .relax-toggle {
@@ -1607,9 +1615,44 @@ body.is-chart {
     border-color: rgba(255, 220, 160, 0.7);
   }
 
+  .relax-caret {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgba(255, 232, 190, 0.28);
+    border-radius: 6px;
+    background: rgba(255, 248, 230, 0.1);
+    color: #fff6e6;
+    cursor: pointer;
+  }
+
+  .relax-caret::before {
+    content: "";
+    display: block;
+    width: 0;
+    height: 0;
+    margin: 0 auto;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid currentColor;
+  }
+
+  .relax-caret[aria-expanded="true"]::before {
+    transform: rotate(180deg);
+  }
+
   .relax-scenes {
-    display: inline-flex;
-    gap: 4px;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    min-width: 118px;
+    padding: 4px;
+    border: 1px solid rgba(176, 138, 74, 0.4);
+    border-radius: 8px;
+    background: #fffaf0;
+    box-shadow: 0 10px 24px rgba(40, 18, 10, 0.18);
   }
 
   .relax-scenes[hidden] {
@@ -1617,22 +1660,26 @@ body.is-chart {
   }
 
   .relax-scenes button {
-    height: 28px;
-    padding: 0 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 232, 190, 0.28);
-    background: rgba(255, 248, 230, 0.08);
-    color: #fff6e6;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #3a2a1c;
     font: inherit;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
+    text-align: left;
     cursor: pointer;
   }
 
-  .relax-scenes button[aria-pressed="true"] {
-    background: rgba(255, 246, 230, 0.92);
+  .relax-scenes button:hover {
+    background: rgba(154, 50, 36, 0.08);
+  }
+
+  .relax-scenes button[aria-checked="true"] {
+    background: rgba(154, 50, 36, 0.14);
     color: #6a1e16;
-    border-color: transparent;
   }
 }
 

@@ -5,8 +5,10 @@
   const SCENES = ["mua", "gio", "tuyet"];
 
   const toggle = document.getElementById("relaxToggle");
+  const caret = document.getElementById("relaxCaret");
   const scenes = document.getElementById("relaxScenes");
-  if (!toggle || !scenes) return;
+  const root = document.getElementById("relaxSwitch");
+  if (!toggle || !caret || !scenes || !root) return;
 
   const desktopQuery = window.matchMedia(DESKTOP);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -254,15 +256,29 @@
     }
   }
 
+  function closeMenu() {
+    scenes.hidden = true;
+    caret.setAttribute("aria-expanded", "false");
+  }
+
+  function openMenu() {
+    if (!desktop()) return;
+    scenes.hidden = false;
+    caret.setAttribute("aria-expanded", "true");
+  }
+
   function paintUi() {
     const active = on && desktop();
     toggle.setAttribute("aria-checked", active ? "true" : "false");
-    scenes.hidden = !active;
     scenes.querySelectorAll("button").forEach((btn) => {
-      btn.setAttribute("aria-pressed", btn.dataset.scene === scene ? "true" : "false");
+      btn.setAttribute("aria-checked", btn.dataset.scene === scene ? "true" : "false");
     });
+    if (!desktop()) closeMenu();
     if (active) start();
-    else stop();
+    else {
+      closeMenu();
+      stop();
+    }
   }
 
   function setOn(next) {
@@ -284,16 +300,35 @@
     setOn(!on);
   });
 
+  caret.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!desktop()) return;
+    if (caret.getAttribute("aria-expanded") === "true") closeMenu();
+    else openMenu();
+  });
+
   scenes.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-scene]");
     if (!btn || !desktop()) return;
     setScene(btn.dataset.scene);
+    if (!on) setOn(true);
+    closeMenu();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (scenes.hidden) return;
+    if (root.contains(event.target)) return;
+    closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMenu();
   });
 
   desktopQuery.addEventListener("change", () => {
     if (!desktop()) {
       stop();
-      scenes.hidden = true;
+      closeMenu();
       toggle.setAttribute("aria-checked", "false");
       return;
     }
