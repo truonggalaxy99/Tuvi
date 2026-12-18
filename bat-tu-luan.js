@@ -152,6 +152,7 @@
     else if (!dacDia && !dacThe) band = "thân nhược";
     else band = "thân thiên nhược";
 
+    const maxG = Math.max(ty, an, thuc, tai, quan, 0.001);
     const branch = month?.pillar?.branch || "";
     const seasonName = ["Dần", "Mão", "Thìn"].includes(branch) ? "xuân"
       : ["Tỵ", "Ngọ", "Mùi"].includes(branch) ? "hạ"
@@ -178,7 +179,11 @@
       dacThe,
       band,
       strong: band === "thân vượng" || band === "thân thiên vượng",
-      weak: band === "thân nhược" || band === "thân thiên nhược"
+      weak: band === "thân nhược" || band === "thân thiên nhược",
+      co: (n) => n >= maxG * 0.28,
+      manh: (n) => n >= maxG * 0.55,
+      nhieu: (n) => n >= maxG * 0.8,
+      yeu: (n) => n < maxG * 0.28
     };
   }
 
@@ -295,8 +300,8 @@
   function tungCach(chart, w) {
     const monthKey = chart.columns[1]?.shiShenKey || "";
     const monthG = groupOf(monthKey);
-    const noDrain = w.tai < 0.35 && w.quan < 0.35 && w.thuc < 0.35;
-    if (noDrain && w.an >= 1.2 && w.ty >= 0.6) {
+    const noDrain = w.yeu(w.tai) && w.yeu(w.quan) && w.yeu(w.thuc);
+    if (noDrain && w.nhieu(w.an) && w.manh(w.ty)) {
       return {
         name: "Tùng ấn",
         kind: "tung",
@@ -304,7 +309,7 @@
         via: "Toàn cục là ấn và tỷ kiếp, không có tài, quan, thực thương đáng kể. Sách bảo thuận theo ấn mà đi."
       };
     }
-    if (noDrain && w.ty >= 1.6) {
+    if (noDrain && w.nhieu(w.ty)) {
       return {
         name: "Tùng tỷ",
         kind: "tung",
@@ -312,7 +317,7 @@
         via: "Toàn cục là tỷ kiếp, không có tài, quan, thực thương để chế. Sách bảo thuận theo tỷ kiếp."
       };
     }
-    if (w.weak && w.an < 0.35 && w.ty < 0.45 && w.tai >= 2 && monthG === "tai" && w.tai > w.quan && w.tai > w.thuc) {
+    if (w.weak && w.yeu(w.an) && w.yeu(w.ty) && w.nhieu(w.tai) && monthG === "tai" && w.tai > w.quan && w.tai > w.thuc) {
       return {
         name: "Tùng tài",
         kind: "tung",
@@ -320,7 +325,7 @@
         via: "Thân yếu, không có ấn hay tỷ đỡ, lệnh tháng là tài và tài át cả lá. Sách bảo thân phải theo tài."
       };
     }
-    if (w.weak && w.an < 0.35 && w.ty < 0.45 && w.quan >= 2 && w.thuc < 0.45 && monthG === "quan") {
+    if (w.weak && w.yeu(w.an) && w.yeu(w.ty) && w.nhieu(w.quan) && w.yeu(w.thuc) && monthG === "quan") {
       return {
         name: "Tùng sát",
         kind: "tung",
@@ -328,7 +333,7 @@
         via: "Thân yếu, không ấn không tỷ, quan sát nắm lệnh và không bị thực thương chế. Sách bảo thân phải theo sát."
       };
     }
-    if (w.weak && w.an < 0.35 && w.thuc >= 2.2 && w.thuc > w.tai && w.thuc > w.quan) {
+    if (w.weak && w.yeu(w.an) && w.nhieu(w.thuc) && w.thuc > w.tai && w.thuc > w.quan) {
       return {
         name: "Tùng nhi",
         kind: "tung",
@@ -428,22 +433,23 @@
       );
     }
     if (cach.kind === "ngoai") {
-      const outlet = w.tai + w.quan + w.thuc;
       const thanh = [];
       const bat = [];
       const thai = [];
-      if (outlet >= 0.8) thanh.push("Thân vượng nhờ chi tháng, lại có tài, quan hoặc thực thương để dùng.");
+      if (w.co(w.tai) || w.co(w.quan) || w.co(w.thuc)) thanh.push("Thân vượng nhờ chi tháng, lại có tài, quan hoặc thực thương để dùng.");
       else bat.push("Thân đã vượng mà tài, quan, thực thương đều mỏng, chưa có chỗ tiết.");
-      if (w.ty + w.an >= 3.2 && outlet < 0.8) thai.push("Tỷ kiếp và ấn chồng lên thân vốn đã vượng.");
+      if (w.nhieu(w.ty) && w.manh(w.an) && w.yeu(w.tai) && w.yeu(w.quan) && w.yeu(w.thuc)) {
+        thai.push("Tỷ kiếp và ấn chồng lên thân vốn đã vượng.");
+      }
       return finishHealth(thanh, dmg.slice(), thai, bat);
     }
 
     const TV = w.strong;
     const TN = w.weak;
-    const co = (n) => n >= 0.4;
-    const manh = (n) => n >= 1.15;
-    const nhieu = (n) => n >= 1.8;
-    const yeu = (n) => n < 0.8;
+    const co = w.co;
+    const manh = w.manh;
+    const nhieu = w.nhieu;
+    const yeu = w.yeu;
     const thanh = [];
     const pha = dmg.slice();
     const thai = [];
@@ -522,9 +528,6 @@
       if (TV && manh(w.an)) bat.push("Thân vượng lại ấn mạnh, sát mất chỗ chế.");
     }
 
-    if (cach.kind === "tam" && !thanh.length && !pha.length && !thai.length && !bat.length) {
-      bat.push("Can tàng chưa lộ, cách chỉ tạm lấy bản khí nên chưa đủ điều của một chính cách.");
-    }
     return finishHealth(thanh, pha, thai, bat);
   }
 
@@ -583,61 +586,61 @@
   }
 
   function pickKien(w) {
-    if (w.tai >= 2.2) return ["bi", "Kiến lộc mà tài quá nhiều. Sách lấy tỷ kiếp làm dụng thần."];
-    if (w.tai >= 1.15 && w.ty >= 1.15) return ["chinhQuan", "Kiến lộc, tài nhiều và tỷ kiếp cũng nhiều. Sách lấy quan sát."];
-    if (w.quan >= 1.8 && w.thuc >= 1.15) return ["chinhAn", "Kiến lộc, thương thực và quan sát cùng nhiều. Sách lấy ấn."];
-    if (w.quan >= 1.8) return ["chinhAn", "Kiến lộc, quan sát quá mạnh. Sách lấy ấn."];
-    if (w.quan >= 1.15) return ["chinhTai", "Kiến lộc, quan sát nhiều. Sách lấy tài."];
-    if (w.thuc >= 1.15 && w.quan < 0.4) return ["chinhTai", "Kiến lộc, thương thực nhiều mà không có quan sát. Sách lấy tài."];
-    if (w.ty >= 1.15) return ["chinhQuan", "Kiến lộc, tỷ kiếp nhiều, nhật nguyên quá vượng. Sách lấy quan sát."];
-    if (w.an >= 1.15) return ["chinhTai", "Kiến lộc, ấn nhiều, nhật nguyên quá vượng. Sách lấy tài."];
+    if (w.nhieu(w.tai) && w.tai >= w.ty && w.tai >= w.quan) return ["bi", "Kiến lộc mà tài là thần nặng nhất. Sách lấy tỷ kiếp làm dụng thần."];
+    if (w.manh(w.tai) && w.manh(w.ty)) return ["chinhQuan", "Kiến lộc, tài và tỷ kiếp cùng nặng. Sách lấy quan sát."];
+    if (w.nhieu(w.quan) && w.manh(w.thuc)) return ["chinhAn", "Kiến lộc, thương thực và quan sát cùng nặng. Sách lấy ấn."];
+    if (w.nhieu(w.quan)) return ["chinhAn", "Kiến lộc, quan sát là thần nặng nhất. Sách lấy ấn."];
+    if (w.manh(w.quan)) return ["chinhTai", "Kiến lộc, quan sát có lực. Sách lấy tài."];
+    if (w.manh(w.thuc) && w.yeu(w.quan)) return ["chinhTai", "Kiến lộc, thương thực nặng mà quan sát không có. Sách lấy tài."];
+    if (w.manh(w.ty)) return ["chinhQuan", "Kiến lộc, tỷ kiếp nặng, nhật nguyên quá vượng. Sách lấy quan sát."];
+    if (w.manh(w.an)) return ["chinhTai", "Kiến lộc, ấn nặng, nhật nguyên quá vượng. Sách lấy tài."];
     return ["thuc", "Kiến lộc làm thân vượng sẵn. Sách lấy thực thương để tiết bớt."];
   }
 
   function pickKinh(w) {
-    if (w.tai >= 0.4 && w.quan >= 0.4 && w.thuc >= 0.4 && w.tai + w.quan + w.thuc >= 2.4) {
-      return ["chinhAn", "Kình dương mà tài, quan, thương thực lẫn lộn. Sách lấy ấn."];
+    if (w.co(w.tai) && w.co(w.quan) && w.co(w.thuc)) {
+      return ["chinhAn", "Kình dương mà tài, quan, thương thực cùng có mặt. Sách lấy ấn."];
     }
-    if (w.tai >= 2.2) return ["chinhQuan", "Kình dương, tài quá nhiều. Sách lấy quan sát."];
-    if (w.quan >= 1.15) return ["chinhTai", "Kình dương, quan sát nhiều. Sách lấy tài."];
-    if (w.thuc >= 1.15) return ["chinhTai", "Kình dương, thương thực nhiều. Sách lấy tài."];
-    if (w.ty >= 1.15) return ["chinhQuan", "Kình dương, tỷ kiếp nhiều. Sách lấy quan sát."];
-    if (w.an >= 1.15) return ["chinhTai", "Kình dương, ấn nhiều. Sách lấy tài."];
+    if (w.nhieu(w.tai)) return ["chinhQuan", "Kình dương, tài là thần nặng nhất. Sách lấy quan sát."];
+    if (w.manh(w.quan)) return ["chinhTai", "Kình dương, quan sát có lực. Sách lấy tài."];
+    if (w.manh(w.thuc)) return ["chinhTai", "Kình dương, thương thực có lực. Sách lấy tài."];
+    if (w.manh(w.ty)) return ["chinhQuan", "Kình dương, tỷ kiếp nặng. Sách lấy quan sát."];
+    if (w.manh(w.an)) return ["chinhTai", "Kình dương, ấn nặng. Sách lấy tài."];
     return ["chinhQuan", "Kình dương làm thân quá vượng. Sách lấy quan sát để chế."];
   }
 
   function pickBalance(w) {
     if (w.weak) {
-      if (w.quan >= w.tai && w.quan >= w.thuc && w.quan >= 1.15) {
-        return w.an >= 0.4
-          ? ["chinhAn", "Thân nhược, quan sát nhiều. Có ấn thì lấy ấn để hóa quan và sinh thân."]
-          : ["bi", "Thân nhược, quan sát nhiều mà không có ấn. Lấy tỷ kiếp đỡ thân."];
+      if (w.quan >= w.tai && w.quan >= w.thuc && w.manh(w.quan)) {
+        return w.co(w.an)
+          ? ["chinhAn", "Thân nhược, quan sát nặng. Có ấn thì lấy ấn để hóa quan và sinh thân."]
+          : ["bi", "Thân nhược, quan sát nặng mà không có ấn. Lấy tỷ kiếp đỡ thân."];
       }
-      if (w.tai >= w.thuc && w.tai >= 1.15) {
-        return w.ty >= 0.4
-          ? ["bi", "Thân nhược, tài nhiều. Có tỷ kiếp thì lấy tỷ kiếp để gánh tài."]
-          : ["chinhAn", "Thân nhược, tài nhiều mà tỷ kiếp không có. Lấy ấn sinh thân."];
+      if (w.tai >= w.thuc && w.manh(w.tai)) {
+        return w.co(w.ty)
+          ? ["bi", "Thân nhược, tài nặng. Có tỷ kiếp thì lấy tỷ kiếp để gánh tài."]
+          : ["chinhAn", "Thân nhược, tài nặng mà tỷ kiếp không có. Lấy ấn sinh thân."];
       }
-      if (w.thuc >= 1.15) {
-        return w.an >= 0.4
-          ? ["chinhAn", "Thân nhược, thực thương nhiều. Có ấn thì lấy ấn để chế tiết và sinh thân."]
-          : ["bi", "Thân nhược, thực thương nhiều mà không có ấn. Lấy tỷ kiếp bồi thân."];
+      if (w.manh(w.thuc)) {
+        return w.co(w.an)
+          ? ["chinhAn", "Thân nhược, thực thương nặng. Có ấn thì lấy ấn để chế tiết và sinh thân."]
+          : ["bi", "Thân nhược, thực thương nặng mà không có ấn. Lấy tỷ kiếp bồi thân."];
       }
       return ["chinhAn", "Thân nhược, không có một thần hao nào lấn hẳn. Sách lấy ấn để sinh phù."];
     }
     if (w.strong) {
-      if (w.an >= w.ty && w.an >= 1.15) {
-        if (w.tai >= 0.4) return ["chinhTai", "Thân vượng, ấn nhiều. Có tài thì lấy tài phá ấn."];
-        if (w.quan >= 0.4) return ["chinhQuan", "Thân vượng, ấn nhiều mà không có tài. Lấy quan sát áp thân."];
-        return ["thuc", "Thân vượng, ấn nhiều, không tài không quan. Lấy thực thương rút khí."];
+      if (w.an >= w.ty && w.manh(w.an)) {
+        if (w.co(w.tai)) return ["chinhTai", "Thân vượng, ấn nặng. Có tài thì lấy tài phá ấn."];
+        if (w.co(w.quan)) return ["chinhQuan", "Thân vượng, ấn nặng mà không có tài. Lấy quan sát áp thân."];
+        return ["thuc", "Thân vượng, ấn nặng, không tài không quan. Lấy thực thương rút khí."];
       }
-      if (w.ty >= 1.15) {
-        if (w.quan >= 0.4) return ["chinhQuan", "Thân vượng, tỷ kiếp nhiều. Có quan sát thì lấy quan sát chế thân."];
-        if (w.thuc >= 0.4) return ["thuc", "Thân vượng, tỷ kiếp nhiều mà không có quan sát. Lấy thực thương tiết thân."];
-        return ["chinhTai", "Thân vượng, tỷ kiếp nhiều, không quan cũng không thực thương. Lấy tài hao thân."];
+      if (w.manh(w.ty)) {
+        if (w.co(w.quan)) return ["chinhQuan", "Thân vượng, tỷ kiếp nặng. Có quan sát thì lấy quan sát chế thân."];
+        if (w.co(w.thuc)) return ["thuc", "Thân vượng, tỷ kiếp nặng mà không có quan sát. Lấy thực thương tiết thân."];
+        return ["chinhTai", "Thân vượng, tỷ kiếp nặng, không quan cũng không thực thương. Lấy tài hao thân."];
       }
-      if (w.quan >= 0.4 && w.quan >= w.thuc) return ["chinhQuan", "Thân vượng. Lấy quan sát để áp chế."];
-      if (w.thuc >= 0.4) return ["thuc", "Thân vượng. Lấy thực thương để tiết khí."];
+      if (w.co(w.quan) && w.quan >= w.thuc) return ["chinhQuan", "Thân vượng. Lấy quan sát để áp chế."];
+      if (w.co(w.thuc)) return ["thuc", "Thân vượng. Lấy thực thương để tiết khí."];
       return ["chinhTai", "Thân vượng mà quan và thực thương đều mỏng. Lấy tài hao thân."];
     }
     return w.pressure > w.support
@@ -688,23 +691,24 @@
     const branch = chart.columns[1]?.pillar?.branch || "";
     use.hau = dieuHau(branch);
     use.theTinh = theTinh(w.dm, w.seasonName);
-    const ha = branch === "Tỵ" || branch === "Ngọ";
-    const dong = branch === "Hợi" || branch === "Tý";
-    if (ha && use.el === 1 && w.elW[4] >= 0.4) {
-      const key = keyOfEl(w.dm, 4, w.bag);
-      const next = packGod(w.dm, key, `${use.why} Tháng hạ mà dụng thần lại là hỏa, trùng cái đang dư. Trong lá có thủy, sách chuyển dụng thần sang thủy để điều hậu.`);
-      next.hau = use.hau;
-      next.theTinh = use.theTinh;
-      return next;
-    }
-    if (dong && use.el === 4 && w.elW[1] >= 0.4) {
-      const key = keyOfEl(w.dm, 1, w.bag);
-      const next = packGod(w.dm, key, `${use.why} Tháng đông mà dụng thần lại là thủy, trùng cái đang dư. Trong lá có hỏa, sách chuyển dụng thần sang hỏa để điều hậu.`);
-      next.hau = use.hau;
-      next.theTinh = use.theTinh;
-      return next;
-    }
-    return use;
+    if (use.locked || use.key === "thong") return use;
+    const aim = {
+      "0|xuân": [1, 2], "0|hạ": [4, 1], "0|thu": [4, 2], "0|đông": [1, 4],
+      "1|xuân": [4, 1], "1|hạ": [4, 1], "1|thu": [0, 4], "1|đông": [0, 4],
+      "2|xuân": [1, 0], "2|hạ": [4, 1], "2|thu": [2, 4], "2|đông": [1, 4],
+      "3|xuân": [1, 0], "3|hạ": [4, 1], "3|thu": [1, 3], "3|đông": [1, 4],
+      "4|xuân": [2, 4], "4|hạ": [4, 1], "4|thu": [3, 2], "4|đông": [1, 2]
+    }[`${w.dm}|${w.seasonName}`];
+    if (!aim || use.el !== aim[1] || w.elW[aim[0]] < 0.35) return use;
+    const key = keyOfEl(w.dm, aim[0], w.bag);
+    const next = packGod(
+      w.dm,
+      key,
+      `${use.why} Thể tính mùa ${w.seasonName} sợ ${EL[aim[1]]}. Lá có ${EL[aim[0]]}, sách chuyển dụng thần sang ${EL[aim[0]]}.`
+    );
+    next.hau = use.hau;
+    next.theTinh = use.theTinh;
+    return next;
   }
 
   function pickUseful(w, cach) {
@@ -761,33 +765,90 @@
         }
       }
     }
+    if (cach && (cach.kind === "hoa" || cach.kind === "chuyen" || cach.kind === "tung")) use.locked = true;
     return use;
   }
 
   function pillarLine(col, gender) {
     const key = col.shiShenKey;
     const name = col.shiShen?.name || GOD[key] || "—";
-    const where = col.label;
-    const map = {
-      bi: `${where} là ${name}: anh em, bạn cùng phe có mặt, vừa trợ thân vừa dễ chia tài.`,
-      kiep: `${where} là ${name}: cạnh tranh rõ, được người cùng loại giúp nhưng cũng dễ hao của.`,
-      thuc: `${where} là ${name}: tài hoa, ăn nói, con cái và sự hưởng thụ đi từ chỗ này.`,
-      thuong: `${where} là ${name}: thông minh sắc, dễ chống khuôn phép; có tài thì cũng dễ va chạm.`,
-      thienTai: `${where} là ${name}: tiền bạc linh động, làm ăn bên ngoài, không phải lộc ngồi một chỗ.`,
-      chinhTai: gender === "nu"
-        ? `${where} là ${name}: của cải chính danh, sự chăm chỉ; với nữ đây là chỗ cha và việc nhà.`
-        : `${where} là ${name}: lộc chính và người vợ trong cách nhìn cổ, nghề ổn hơn là đầu cơ.`,
-      thienQuan: gender === "nu"
-        ? `${where} là ${name}: áp lực, quyền và người bạn đời mạnh; hợp thì oai, lệch thì mệt.`
-        : `${where} là ${name}: quyền lực và áp lực cùng đến, hợp việc quyết đoán hơn là chức nhàn.`,
-      chinhQuan: gender === "nu"
-        ? `${where} là ${name}: kỷ luật, danh vị, và người hôn phối theo cách cổ.`
-        : `${where} là ${name}: công danh, chức trách, hợp môi trường có phép tắc.`,
-      thienAn: `${where} là ${name}: học lệch chính quy, quý nhân bất ngờ, mẹ hoặc người đỡ đầu không đi đường thẳng.`,
-      chinhAn: `${where} là ${name}: học vấn, giấy tờ, mẹ và sự che chở.`,
-      nhat: `${where} là nhật chủ ${col.pillar?.text || ""}, trung tâm để xét vượng nhược.`
+    const seat = String(col.label || "").toLowerCase();
+    const nu = gender === "nu";
+    const bySeat = {
+      bi: {
+        năm: "Tỷ kiên đóng năm, ngôi tổ nghiệp: anh em trong họ đông, của tổ dễ bị chia.",
+        tháng: "Tỷ kiên đóng tháng, cung anh em: có người cùng phe đỡ, cũng dễ tranh phần.",
+        ngày: "Tỷ kiên kề mình: bạn ngang hàng sát, vừa trợ vừa chia của.",
+        giờ: "Tỷ kiên đóng giờ, cung con: cuối đời có người cùng loại, con dễ ở trong vòng anh em."
+      },
+      kiep: {
+        năm: "Kiếp tài đóng năm: tổ nghiệp dễ hao vì cạnh tranh.",
+        tháng: "Kiếp tài đóng tháng, cung anh em: anh em giúp được việc và cũng dễ tranh.",
+        ngày: "Kiếp tài kề mình: cạnh tranh sát thân.",
+        giờ: "Kiếp tài đóng giờ: cuối đời có sự giành giật, con cái khó một lòng."
+      },
+      thuc: {
+        năm: "Thực thần đóng năm: tổ nghiệp nhờ chữ và nghề, không nhờ chức.",
+        tháng: "Thực thần đóng tháng: cửa nghề lúc trẻ là tài hoa, ăn nói.",
+        ngày: "Thực thần kề mình: mình sống bằng nghề và sự biểu đạt.",
+        giờ: "Thực thần đóng giờ, cung con: con cái có chữ, cuối đời có cái để hưởng."
+      },
+      thuong: {
+        năm: "Thương quan đóng năm: sách coi là tổn tổ nghiệp.",
+        tháng: "Thương quan đóng tháng: cửa nghề sắc, dễ phạm phép.",
+        ngày: "Thương quan kề mình: lời nói dễ làm rạn việc nhà và việc quan.",
+        giờ: "Thương quan đóng giờ: cuối đời có tài hoa. Cùng trụ có thiên ấn thì dễ cô."
+      },
+      thienTai: {
+        năm: "Thiên tài đóng năm: của tổ lưu động, không phải sản nghiệp ngồi một chỗ.",
+        tháng: "Thiên tài đóng tháng: nghề lúc trẻ thiên về bên ngoài.",
+        ngày: nu
+          ? "Thiên tài kề mình: với nữ đây là ngôi cha, của cải không đi một đường thẳng."
+          : "Thiên tài kề chi ngày: duyên và tiền cùng lưu động.",
+        giờ: "Thiên tài đóng giờ: con cái và cuối đời có của đến từ bên ngoài."
+      },
+      chinhTai: {
+        năm: "Chính tài đóng năm: tổ nghiệp đi đường cần mẫn.",
+        tháng: "Chính tài đóng tháng: nghề lúc trẻ ổn, lấy công đổi lộc.",
+        ngày: nu
+          ? "Chính tài kề mình: với nữ đây là ngôi cha và việc nhà."
+          : "Chính tài đóng chi ngày: ngôi vợ. Tài ngồi ngày thì việc nhà và việc của đi cùng.",
+        giờ: "Chính tài đóng giờ: cuối đời có lộc đều, con cái nhờ sự cần mẫn."
+      },
+      thienQuan: {
+        năm: "Thất sát đóng năm: tổ tiên có áp lực, uy và nạn cùng một gốc.",
+        tháng: "Thất sát đóng tháng: lúc trẻ gặp việc nặng, hợp quyết đoán.",
+        ngày: nu
+          ? "Thất sát kề mình: ngôi chồng mạnh. Hợp thì có uy, lệch thì mệt."
+          : "Thất sát kề mình: quyền và áp lực sát thân.",
+        giờ: "Thất sát đóng giờ: con cái có uy, cuối đời vẫn có việc nặng."
+      },
+      chinhQuan: {
+        năm: "Chính quan đóng năm: tổ nghiệp có danh. Quan và ấn cùng năm tháng thì hợp việc trong khuôn.",
+        tháng: "Chính quan đóng tháng: cửa danh lúc trẻ, hợp chỗ có phép.",
+        ngày: nu
+          ? "Chính quan kề mình: ngôi chồng theo cách cổ. Một quan thanh thì một mối chính."
+          : "Chính quan kề mình: chức trách sát thân.",
+        giờ: "Chính quan đóng giờ: con cái đi đường danh, cuối đời còn việc phải giữ phép."
+      },
+      thienAn: {
+        năm: "Thiên ấn đóng năm: chỗ dựa tổ tiên không đi đường thẳng.",
+        tháng: "Thiên ấn đóng tháng: học và quý nhân lúc trẻ đến lệch chính quy.",
+        ngày: "Thiên ấn kề mình: mẹ hoặc người đỡ không theo một nếp.",
+        giờ: "Thiên ấn đóng giờ, cung con: ấn ở giờ làm con khó nuôi, cuối đời nhờ người đỡ bất ngờ."
+      },
+      chinhAn: {
+        năm: "Chính ấn đóng năm: tổ nghiệp nhờ chữ, nhờ mẹ, nhờ giấy tờ.",
+        tháng: "Chính ấn đóng tháng: lúc trẻ có thầy và có bằng.",
+        ngày: "Chính ấn kề mình: mình được che. Ấn quá thì dễ ở lì trong chỗ dựa.",
+        giờ: "Chính ấn đóng giờ: cuối đời có chỗ dựa. Ấn nặng ở cung con thì con bị che, khó thành một đường riêng."
+      },
+      nhat: {
+        ngày: `Nhật chủ ${col.pillar?.text || ""}. Chi ngày là ngôi mình và ngôi hôn phối.`
+      }
     };
-    return map[key] || `${where}: ${name}.`;
+    const line = bySeat[key]?.[seat];
+    return line || `${col.label} là ${name}.`;
   }
 
   function whereGods(chart, keys) {
@@ -825,92 +886,145 @@
 
   function faceBlocks(chart, w, use) {
     const g = chart.gender === "nu" ? "nu" : "nam";
-    const taiPlace = place(chart, GROUP.tai, "không thấy tài tinh nổi trên bốn trụ");
-    const quanPlace = place(chart, GROUP.quan, "không thấy quan sát nổi trên bốn trụ");
-    const anPlace = place(chart, GROUP.an, "ấn không ngồi thành một trụ");
-    const tyPlace = place(chart, GROUP.ty, "tỷ kiếp không thành thế");
-    const thucPlace = place(chart, GROUP.thuc, "thực thương không thành thế");
+    const cols = chart.columns || [];
+    const year = cols[0];
+    const month = cols[1];
+    const day = cols[2];
+    const hour = cols[3];
+    const strongStage = (col) => ["Trường Sinh", "Mộc Dục", "Quan Đới", "Lâm Quan", "Đế Vượng"].includes(col?.truongSinh);
+    const weakStage = (col) => ["Bệnh", "Tử", "Mộ", "Tuyệt"].includes(col?.truongSinh);
+    const taiPlace = place(chart, GROUP.tai, "không thấy tài nổi");
+    const quanPlace = place(chart, GROUP.quan, "không thấy quan sát nổi");
+    const anPlace = place(chart, GROUP.an, "ấn không thành một trụ");
     const out = [];
 
     const tai = [];
-    if (w.tai < 0.45) {
-      tai.push(`Tài tinh mỏng, ${taiPlace}. Lá gốc không lấy tiền bạc làm mặt chính. Muốn khá phải đợi vận hoặc năm mang hành ${EL[controls(w.dm)]}, và năm đó không phá dụng thần.`);
-      tai.push("Khi tài chưa có gốc, làm nghề đều và giữ vốn chắc hơn là mở rộng liên tục.");
+    if (w.yeu(w.tai)) {
+      tai.push(`Tài mỏng, ${taiPlace}. Giàu nghèo không phải mặt sẵn của lá. Muốn khá phải đợi vận tài, và vận đó không phá dụng thần.`);
     } else if (w.weak) {
-      tai.push(`Tài có mặt tại ${taiPlace}, nhưng thân đang yếu nên chưa gánh hết. Tiền dễ đi qua tay: thấy việc, nhận việc, rồi hao vì không đủ sức giữ.`);
-      tai.push("Hợp chờ vận tỷ kiếp hoặc ấn đỡ thân rồi mới ôm việc lớn. Tài đến một mình, thân hụt, thì của khó thành của mình.");
+      tai.push(`Tài có tại ${taiPlace}, thân chưa gánh hết. Tiền dễ qua tay. Có tỷ kiếp hoặc ấn đỡ thân rồi mới ôm việc lớn.`);
+    } else if (w.co(w.thuc)) {
+      tai.push(`Thân đủ sức, thực thương sinh tài tại ${taiPlace}. Sách coi đây là thế có lộc từ nghề mình làm.`);
     } else {
-      tai.push(`Tài có mặt tại ${taiPlace}, thân đủ sức gánh. Lộc đến từ việc mình đứng ra làm, không phải từ chỗ trông người khác chia.`);
-      tai.push(w.tai > 2
-        ? "Tài nhiều. Giỏi gom nhưng cũng dễ ôm quá nhiều mối một lúc. Chọn một nghề chính, để mối phụ ở vòng ngoài."
-        : "Tài vừa sức. Giữ một đường làm ăn ổn định sẽ bền hơn là đổi nghề theo từng năm.");
+      tai.push(`Thân đủ sức gánh tài tại ${taiPlace}. Lộc đến từ việc mình đứng ra, giữ một nghề chính.`);
     }
-    out.push(section("Tài vận", tai));
+    if (w.nhieu(w.ty) && w.co(w.tai)) tai.push("Tỷ kiếp nặng mà tài cũng có: của dễ bị người cùng phe tranh.");
+    out.push(section("Giàu nghèo", tai));
 
     const quan = [];
-    if (w.quan < 0.45) {
-      quan.push(`Quan sát mỏng, ${quanPlace}. Công danh không phải trục sẵn của lá gốc. Có thể đứng bằng tài hoặc bằng nghề tay, không nhất thiết bằng chức.`);
-    } else if (w.weak && w.quan > 1.2) {
-      quan.push(`Quan sát nặng tại ${quanPlace}, thân lại yếu. Chức trách dễ thành áp lực: việc đến nhiều hơn sức chịu, dễ mắc lỗi vì gắng.`);
-      quan.push("Kỵ nhận vai quá lớn khi vận chưa trợ thân. Có ấn hóa quan thì áp lực ấy mới thành danh.");
+    const quanAn = ["chinhQuan", "thienQuan", "chinhAn", "thienAn"];
+    const yearMonthQuanAn = [year, month].filter((col) => quanAn.includes(col?.shiShenKey)).length >= 2
+      || (GROUP.quan.includes(year?.shiShenKey) && GROUP.an.includes(month?.shiShenKey))
+      || (GROUP.an.includes(year?.shiShenKey) && GROUP.quan.includes(month?.shiShenKey));
+    if (w.yeu(w.quan)) {
+      quan.push(`Quan sát mỏng, ${quanPlace}. Danh không phải trục sẵn. Có thể đứng bằng tài hoặc bằng nghề.`);
+    } else if (w.weak && w.nhieu(w.quan) && !w.co(w.an)) {
+      quan.push(`Quan sát nặng tại ${quanPlace}, thân yếu, không có ấn hóa. Chức dễ thành áp lực.`);
+    } else if (yearMonthQuanAn && (w.strong || w.co(w.an))) {
+      quan.push("Quan và ấn đóng năm hoặc tháng, thân chịu được. Sách coi là danh đi trong khuôn, hợp việc có phép tắc.");
     } else {
-      quan.push(`Quan sát có lực tại ${quanPlace}, thân chịu được. Hợp chỗ có phép tắc, có người trên, có việc rõ người chịu trách nhiệm.`);
-      quan.push(w.thuc > w.quan
-        ? "Thực thương cũng mạnh. Miệng và tài hoa dễ chạm vào khuôn phép. Muốn giữ chức thì bớt chống, lấy tài hoa phục vụ việc chứ không phải để cãi."
-        : "Quan không bị thực thương lấn. Danh dễ đi theo đường ngay hơn là đường phá cách.");
+      quan.push(`Quan sát tại ${quanPlace}. ${w.co(w.thuc) && w.thuc >= w.quan ? "Thực thương lấn quan, muốn giữ chức thì lấy tài hoa phục vụ việc, bớt chống." : "Quan không bị thực thương lấn, danh đi đường ngay hơn đường phá."}`);
     }
-    out.push(section(g === "nu" ? "Quan vận và danh vị" : "Quan vận", quan));
+    if (w.co(w.bag.thienQuan || 0) && w.co(w.thuc)) quan.push("Thất sát có thực thương chế: có uy, hợp việc phải quyết.");
+    out.push(section("Quan vận", quan));
 
     const hon = [];
+    const dayBranch = day?.pillar?.branch || "";
+    const dayStage = day?.truongSinh || "";
+    hon.push(`Chi ngày ${dayBranch} là ngôi hôn phối, nhật chủ gặp chi này ở vòng ${dayStage || "chưa rõ"}.`);
+    if (weakStage(day)) hon.push("Chi ngày ở bệnh, tử, mộ hoặc tuyệt. Ngôi hôn phối hụt sức, việc nhà cần giữ.");
     if (g === "nu") {
-      hon.push(w.quan > 0.6
-        ? `Hôn nhân nữ xét ở quan sát, hiện thấy tại ${quanPlace}. Một quan thanh, thân không quá yếu, thì dễ một mối chính.`
-        : "Quan tinh nhạt. Duyên không nằm sẵn trên lá gốc, thường đến khi vận quan hoặc năm quan xuất hiện.");
-      hon.push(w.thuc > 1 && w.quan > 0.5
-        ? "Thương quan gặp quan: dễ lời qua tiếng lại với người bạn đời, hoặc kết muộn vì không chịu khuôn. Có ấn ở giữa thì đỡ."
-        : "Ít thế thương quan phá quan. Nếu kết, mối chính đỡ bị chính mình phá.");
+      hon.push(w.co(w.quan)
+        ? `Nữ xem chồng ở quan sát, thấy tại ${quanPlace}. ${w.nhieu(w.quan) && w.weak ? "Quan quá nặng, thân yếu: ngôi chồng thành áp lực." : "Một quan có lực, thân không quá yếu, thì dễ một mối chính."}`
+        : "Quan tinh nhạt. Duyên chồng không nằm sẵn, thường đến khi vận quan xuất hiện.");
+      hon.push(w.co(w.bag.thuong || 0) && w.co(w.quan)
+        ? (w.co(w.an) ? "Thương quan gặp quan, nhưng có ấn ở giữa nên đỡ hại ngôi chồng." : "Thương quan gặp quan: dễ va với chồng, hoặc kết muộn vì không chịu khuôn.")
+        : "Ít thế thương quan phá quan.");
     } else {
-      hon.push(w.tai > 0.6
-        ? `Hôn nhân nam xét ở tài tinh, hiện thấy tại ${taiPlace}. Tài ngồi vững và thân gánh được thì việc vợ và việc nhà cùng đi.`
-        : "Tài tinh nhạt. Duyên vợ không phải mặt mạnh của lá gốc; xem vận tài đến mới luận từng đoạn.");
-      hon.push(w.ty > 1.4 && w.tai > 0.5
-        ? "Tỷ kiếp đông mà tài cũng có. Dễ tranh, dễ chia, người thứ ba hoặc bạn bè xen vào việc nhà. Của chung và của riêng nên tách."
-        : "Tỷ kiếp không lấn tài. Mối chính đỡ bị anh em hoặc bạn cùng phe kéo lệch.");
+      hon.push(w.co(w.tai)
+        ? `Nam xem vợ ở tài, thấy tại ${taiPlace}. ${GROUP.tai.includes(day?.shiShenKey) || (day?.hidden || []).some((h) => GROUP.tai.includes(h.shiShenKey)) ? "Tài ngồi chi ngày, việc vợ và việc của đi cùng." : "Tài không ngồi chi ngày, duyên và tiền không cùng một chỗ."}`
+        : "Tài tinh nhạt. Duyên vợ không phải mặt mạnh của lá gốc.");
+      hon.push(w.nhieu(w.ty) && w.co(w.tai)
+        ? "Tỷ kiếp nặng tranh tài: dễ có người thứ ba hoặc bạn xen vào việc nhà."
+        : "Tỷ kiếp không lấn tài. Ngôi vợ đỡ bị anh em kéo lệch.");
     }
     out.push(section("Hôn nhân", hon));
 
     const me = [];
-    if (w.an > 0.8) {
-      me.push(`Ấn có mặt tại ${anPlace}. Mẹ, thầy, bằng cấp hoặc người đỡ đầu thực sự tham gia vào đời. Nhờ người trên và nhờ chữ thì được việc.`);
-      me.push(w.an > 2.2
-        ? "Ấn nhiều quá thì dễ học mãi, nghĩ mãi, ra việc chậm, hoặc ỷ vào người đỡ. Ấn là chỗ dựa, không phải chỗ ở lì."
-        : "Ấn vừa. Học một nghề cho vững rồi đem ra làm, hơn là đổi môn liên tục.");
+    const yearKey = year?.shiShenKey;
+    const yearClash = cols.some((col, i) => i !== 0 && mod((col.pillar?.branchIdx || 0) - (year?.pillar?.branchIdx || 0), 12) === 6);
+    me.push(w.co(w.an)
+      ? `Mẹ và chỗ dựa xem ở ấn, thấy tại ${anPlace}. ${w.nhieu(w.an) ? "Ấn nặng thì dễ ở lì trong chỗ dựa, ra việc chậm." : "Ấn vừa thì nhờ chữ và nhờ người trên được việc."}`
+      : `Ấn mỏng, ${anPlace}. Ít chỗ dựa bằng bằng cấp hay bằng người trên.`);
+    if (yearKey === "thuong" || yearKey === "kiep") {
+      me.push(`Trụ năm là ${GOD[yearKey] || "thần hao"}. Sách coi tổ nghiệp dễ tổn.`);
+    } else if (yearKey === "chinhAn" || yearKey === "chinhTai" || yearKey === "chinhQuan") {
+      me.push(`Trụ năm là ${GOD[yearKey]}. Tổ nghiệp đi được một đường có tên.`);
     } else {
-      me.push(`Ấn mỏng, ${anPlace}. Ít chỗ dựa bằng gia phong hay bằng cấp. Việc do mình đứng ra thì hợp hơn là chờ người trên sắp.`);
+      me.push(`Trụ năm ${year?.pillar?.text || ""} là ngôi tổ nghiệp.`);
     }
-    out.push(section("Cha mẹ và chỗ dựa", me));
+    if (yearClash) me.push("Chi năm bị xung, ngôi tổ nghiệp không yên.");
+    out.push(section("Cha mẹ và tổ nghiệp", me));
 
     const ae = [];
-    if (w.ty > 1.3) {
-      ae.push(`Tỷ kiếp đông tại ${tyPlace}. Anh em, cộng sự nhiều. Được việc khi cần người đứng cùng, hao của khi cùng tranh một mối lợi.`);
-      ae.push("Hợp tác thì được, nhưng phần phải rõ. Không gom tiền chung một túi mà không ai cầm sổ.");
-    } else if (w.ty < 0.4) {
-      ae.push("Tỷ kiếp ít. Anh em không phải chỗ nhờ chính. Một mình quyết thì hơn là chia năm xẻ bảy.");
+    const monthKey = month?.shiShenKey;
+    ae.push(`Cung anh em là trụ tháng ${month?.pillar?.text || ""}, thần ${month?.shiShen?.name || GOD[monthKey] || ""}, vòng ${month?.truongSinh || ""}.`);
+    if (monthKey === "bi" || monthKey === "kiep") {
+      ae.push(strongStage(month)
+        ? "Tỷ kiếp nắm lệnh và đang vượng địa: anh em đông, đỡ được việc, cũng dễ tranh phần."
+        : "Tỷ kiếp ở tháng nhưng địa không vượng: anh em có mặt, sức không đủ để giao cả việc.");
+    } else if (monthKey === "thuong" || monthKey === "thienQuan") {
+      ae.push("Tháng là thương quan hoặc thất sát: anh em dễ va, khó nhờ làm chỗ dựa chính.");
+    } else if (w.yeu(w.ty)) {
+      ae.push("Tỷ kiếp mỏng. Anh em không phải chỗ nhờ chính.");
     } else {
-      ae.push(`Tỷ kiếp vừa, thấy tại ${tyPlace}. Anh em có mặt nhưng không lấn nhật chủ. Nhờ được việc nhỏ, không giao cả vận mệnh cho họ.`);
+      ae.push("Anh em không nắm lệnh tháng. Nhờ được việc nhỏ, không giao cả vận cho họ.");
     }
-    out.push(section("Anh em, bạn bè", ae));
+    out.push(section("Anh em", ae));
 
     const con = [];
-    if (w.thuc > 0.8) {
-      con.push(`Thực thương có lực tại ${thucPlace}. Con cái, tay nghề và sự biểu đạt cùng một gốc. Có cái để dạy, có cái để khoe, cũng có cái để va chạm.`);
-      con.push(g === "nu" && w.quan > 0.6
-        ? "Nữ mà thực thương mạnh, quan cũng có: con dễ gắn với mẹ, danh và chồng thì cần nhường chứ không nên dùng tài hoa để áp."
-        : "Muốn con cái và danh cùng yên thì đừng để thực thương phá quan trong những năm đang cầu chức.");
-    } else {
-      con.push("Thực thương mỏng. Con cái không phải trục nổi của lá gốc. Việc con đến muộn hoặc đến ít thì không lấy đó làm lỗi của vận.");
-    }
+    const hourKey = hour?.shiShenKey;
+    con.push(`Cung con là trụ giờ ${hour?.pillar?.text || ""}, thần ${hour?.shiShen?.name || GOD[hourKey] || ""}, vòng ${hour?.truongSinh || ""}. Tử tinh là thực thương.`);
+    if (strongStage(hour) && w.co(w.thuc)) con.push("Giờ ở vượng địa và lá có thực thương: con cái có chỗ đứng.");
+    else if (weakStage(hour)) con.push("Giờ ở bệnh, tử, mộ hoặc tuyệt: cung con hụt, việc con đến muộn hoặc khó nuôi.");
+    else if (w.yeu(w.thuc)) con.push("Thực thương mỏng. Con cái không phải trục nổi của lá gốc.");
+    else con.push("Thực thương có mặt, giờ không cực vượng cũng không cực suy. Con cái ở mức vừa.");
+    if (hourKey === "chinhAn" || hourKey === "thienAn") con.push("Ấn đóng giờ, sách coi cung con bị che, con khó thành một đường riêng.");
+    if (g === "nu" && w.nhieu(w.thuc) && w.co(w.quan)) con.push("Nữ, thực thương nặng mà quan cũng có: tài hoa dễ đè ngôi chồng, con thì gần mẹ.");
     out.push(section("Con cái", con));
+
+    if (g === "nu") {
+      const nuLines = [];
+      nuLines.push(w.weak
+        ? "Mệnh nữ lấy nhu làm phúc. Thân hơi nhược là hợp câu này."
+        : "Thân nữ đang vượng. Sách lấy nhu làm phúc, thân quá cương thì phải có tài hoặc ấn mới hóa được ngôi chồng.");
+      if (w.strong && w.yeu(w.tai) && w.yeu(w.an) && w.co(w.thuc)) {
+        nuLines.push("Thân vượng, không tài không ấn, thực thương trực tiếp gặp quan: ngôi chồng dễ bị khắc.");
+      }
+      out.push(section("Mệnh nữ", nuLines));
+    }
+
+    const tinh = [];
+    const top = [["quan sát", w.quan], ["tài", w.tai], ["ấn", w.an], ["tỷ kiếp", w.ty], ["thực thương", w.thuc]]
+      .sort((a, b) => b[1] - a[1])[0];
+    const mood = {
+      "quan sát": "Tính đi về phép tắc và việc phải có người chịu.",
+      "tài": "Tính đi về việc làm và cái giữ được.",
+      "ấn": "Tính đi về chữ, về nghĩ, về chỗ dựa.",
+      "tỷ kiếp": "Tính thích đứng cùng người ngang hàng, cũng dễ giữ phần.",
+      "thực thương": "Tính sắc, thích nói và làm ra cái của mình."
+    };
+    tinh.push(`${mood[top[0]] || ""} Mùa ${w.seasonName || "này"} để dấu ấy lên khí của lá.`);
+    out.push(section("Tính cách", tinh));
+
+    const benh = [];
+    if (w.seasonName === "đông" && w.elW[1] < w.elW[4]) benh.push("Cục hàn, thủy lạnh mà hỏa không đủ sưởi. Sách coi khí dễ trệ, hợp nơi ấm.");
+    if (w.seasonName === "hạ" && w.elW[4] < w.elW[1] * 0.45) benh.push("Cục táo, hỏa nhiều mà thủy mỏng. Sách coi khí nóng, hợp nơi mát.");
+    if (weakStage(day)) benh.push(`Chi ngày ở vòng ${dayStage}. Ngôi mình hụt, việc thân cần giữ.`);
+    const dayClash = cols.some((col, i) => i !== 2 && mod((col.pillar?.branchIdx || 0) - (day?.pillar?.branchIdx || 0), 12) === 6);
+    if (dayClash) benh.push("Chi ngày bị xung. Sách coi chỗ mình dễ hao.");
+    if (!benh.length) benh.push("Không thấy thế hàn, táo, hay chi ngày tử tuyệt. Bệnh không phải mặt nổi của lá gốc.");
+    out.push(section("Bệnh", benh));
     return out;
   }
 
@@ -953,7 +1067,21 @@
       : "Không nâng cũng không phá dụng thần rõ. Cứ việc đang có mà làm, đừng đổi hướng vì một năm.";
   }
 
-  function describeLuck(item, w, use, kind) {
+  function cachEffect(key, cach) {
+    const g = groupOf(key);
+    const cg = groupOf(cach?.key);
+    if (!g || !cg) return "";
+    if (g === cg) return " Vận mang đúng thần của cách, cách được nâng.";
+    if (cach.key === "chinhQuan" && key === "thuong") return " Vận thương quan, chính quan của cách bị phá.";
+    if (cg === "an" && g === "tai") return " Vận tài, ấn của cách bị phá.";
+    if (cg === "tai" && g === "ty") return " Vận tỷ kiếp, tài của cách bị đoạt.";
+    if (cg === "thuc" && g === "an") return " Vận ấn, thực thương của cách bị đè.";
+    if (cach.key === "thienQuan" && g === "tai") return " Vận tài sinh sát. Có thực thương thì sát bị chế, không có thì sát nặng thêm.";
+    if (cach.key === "thuong" && g === "quan" && key === "chinhQuan") return " Vận chính quan, thương quan của cách gặp quan.";
+    return "";
+  }
+
+  function describeLuck(item, w, use, kind, cach) {
     if (!item) return "";
     const key = godKey(w.daySi, item.stemIdx);
     const god = GOD[key] || "một thần";
@@ -962,10 +1090,65 @@
       ? `Đại vận ${item.label || ""} · ${label}`
       : `Năm ${item.year || ""} · ${label}`;
     const branchEl = BRANCH_CMD[item.branch];
-    const branchNote = branchEl == null
-      ? ""
-      : ` Chi ${item.branch} thuộc ${EL[branchEl]}.`;
-    return `${head} mang ${god} (${item.elName || EL[item.el] || ""}). ${toneOf(item, use, kind)}${branchNote}`;
+    const branchNote = branchEl == null ? "" : ` Chi ${item.branch} thuộc ${EL[branchEl]}.`;
+    return `${head} mang ${god} (${item.elName || EL[item.el] || ""}). ${toneOf(item, use, kind)}${cachEffect(key, cach)}${branchNote}`;
+  }
+
+  function hiByRemove(chart, use) {
+    const hop = {
+      Tý: "Sửu", Sửu: "Tý", Dần: "Hợi", Hợi: "Dần", Mão: "Tuất", Tuất: "Mão",
+      Thìn: "Dậu", Dậu: "Thìn", Tỵ: "Thân", Thân: "Tỵ", Ngọ: "Mùi", Mùi: "Ngọ"
+    };
+    const cols = chart.columns || [];
+    const notes = [];
+    cols.forEach((col, i) => {
+      const branch = col.pillar?.branch;
+      if (BRANCH_CMD[branch] !== use.kiEl) return;
+      const pair = hop[branch];
+      if (pair && cols.some((other, j) => j !== i && other.pillar?.branch === pair)) {
+        notes.push(`${branch} thuộc ${EL[use.kiEl]} lục hợp với ${pair}, hợp bớt kị, nên hợp này cũng là hỉ.`);
+      }
+      if (cols.some((other, j) => j !== i && mod((other.pillar?.branchIdx || 0) - (col.pillar?.branchIdx || 0), 12) === 6)) {
+        notes.push(`${branch} thuộc hành kị bị xung, xung làm giảm kị, nên xung này cũng là hỉ.`);
+      }
+    });
+    return notes.slice(0, 2).join(" ");
+  }
+
+  function thuocText(health, w) {
+    if (health.label === "thành") return "";
+    if (w.weak && (w.co(w.an) || w.co(w.ty))) {
+      return "Cách đang lệch, nhưng lá có ấn hoặc tỷ kiếp. Sách gọi đó là thuốc sinh phù, mệnh vẫn có chỗ cứu.";
+    }
+    if (w.strong && (w.co(w.quan) || w.co(w.thuc) || w.co(w.tai))) {
+      return "Cách đang lệch, nhưng lá có quan, thực thương hoặc tài để tiết chế. Sách gọi đó là còn thuốc, mệnh không bỏ.";
+    }
+    return "Cách đang lệch và trong bốn trụ chưa thấy thuốc. Vận nào mang đúng dụng thần thì chỗ này mới được chữa.";
+  }
+
+  function starLines(chart) {
+    const map = [["Năm", "nam"], ["Tháng", "thang"], ["Ngày", "ngay"], ["Giờ", "gio"]];
+    const lines = [];
+    map.forEach(([name, key]) => {
+      const raw = chart.thanSat?.[key];
+      if (raw && raw !== "—") lines.push(`Trụ ${name}: ${String(raw).replace(/\n/g, ", ")}.`);
+    });
+    if (chart.nienKhong?.text) lines.push(`Niên không ${chart.nienKhong.text}.`);
+    if (chart.nhatKhong?.text) lines.push(`Nhật không ${chart.nhatKhong.text}.`);
+    const branches = (chart.columns || []).map((col) => col.pillar?.branch);
+    if (branches.includes("Thìn")) lines.push("Có Thìn: thiên la.");
+    if (branches.includes("Tuất")) lines.push("Có Tuất: địa võng.");
+    const all = lines.join(" ");
+    if (all.includes("Thiên Ất")) lines.push("Thiên Ất là cát thần, việc khó có người đỡ.");
+    if (all.includes("Đào Hoa") || all.includes("Hồng Diễm")) lines.push("Đào hoa hoặc hồng diễm chủ duyên, cũng chủ phân tâm.");
+    if (all.includes("Lộc")) lines.push("Lộc thần là chỗ có lộc, nên giữ việc đang có.");
+    if (all.includes("Tướng")) lines.push("Tướng tinh chủ uy trong một nhóm nhỏ.");
+    if (all.includes("Hoa Cái")) lines.push("Hoa cái chủ sự cô và cũng chủ một nghề chuyên.");
+    if (all.includes("Quả Tú")) lines.push("Quả tú chủ muộn duyên hoặc thích ở riêng.");
+    if (all.includes("Kiếp Sát") || all.includes("Vong Thần")) lines.push("Kiếp sát, vong thần là hung sát. Năm đụng đúng chi ấy thì thu lại.");
+    if (all.includes("không")) lines.push("Không vong làm chi rơi vào khoảng không trở nên hụt, việc của chi đó khó chắc.");
+    if (!lines.length) lines.push("Bốn trụ không lộ các sao lá đang xét.");
+    return lines;
   }
 
   function pickDaiVan(chart, age) {
@@ -1045,7 +1228,7 @@
 
     const luckBits = [];
     if (picked.cur) {
-      luckBits.push(describeLuck(picked.cur, w, use, "dv"));
+      luckBits.push(describeLuck(picked.cur, w, use, "dv", cach));
       luckBits.push(ageNow
         ? `Năm nay tính tuổi mụ khoảng ${ageNow}, đang nằm trong vận này.`
         : "Đang lấy vận gần nhất trên lá vì chưa chốt được tuổi.");
@@ -1053,11 +1236,14 @@
       luckBits.push("Lá chưa kèm danh sách đại vận, nên chưa luận từng vận 10 năm.");
     }
     if (picked.next) {
-      luckBits.push(`Vận kế tiếp ${describeLuck(picked.next, w, use, "dv").replace(/^Đại vận /, "")}`);
+      luckBits.push(`Vận kế tiếp ${describeLuck(picked.next, w, use, "dv", cach).replace(/^Đại vận /, "")}`);
     }
-    luckBits.push(describeLuck(thisYear, w, use, "ln"));
-    luckBits.push(`Năm sau, ${describeLuck(nextYear, w, use, "ln").replace(/^Năm \d+ · /, "")}`);
+    luckBits.push(describeLuck(thisYear, w, use, "ln", cach));
+    luckBits.push(`Năm sau, ${describeLuck(nextYear, w, use, "ln", cach).replace(/^Năm \d+ · /, "")}`);
 
+    const thuoc = thuocText(health, w);
+    const hiNote = hiByRemove(chart, use);
+    const stars = starLines(chart).map((line) => `<p>${esc(line)}</p>`).join("");
     const faces = faceBlocks(chart, w, use).map((block) => `
         <section>
           <h4>${esc(block.title)}</h4>
@@ -1068,7 +1254,7 @@
       <article class="bt-luan" aria-label="Luận giải Bát tự">
         <header class="bt-luan-head">
           <h3>Luận giải Bát tự</h3>
-          <p>Theo chương 9 và 10, Tử Bình của Trúc Lâm Tử. Vượng nhược xét bằng đắc lệnh, đắc địa, đắc thế. Cách cục xét trước, rồi thành hay phá, rồi mới chọn dụng thần. Đây là hướng đọc lá, không phải lời khẳng định từng việc.</p>
+          <p>Theo Tử Bình của Trúc Lâm Tử. Vượng nhược bằng đắc lệnh, đắc địa, đắc thế. Cách cục, thành phá, dụng thần, rồi cung lục thân và thần sát trên bốn trụ. Đây là hướng đọc lá, không phải lời khẳng định từng việc.</p>
         </header>
         <section>
           <h4>Nhật chủ</h4>
@@ -1083,16 +1269,21 @@
           <h4>Cách cục</h4>
           <p><strong>${esc(cach.name)}</strong>. ${esc(cach.via)}</p>
           <p>Sách xét cách này là <strong>${esc(health.label)}</strong>. ${esc(healthLines || "Chưa khớp một điều thành, phá, thái quá hay bất cập nào.")}</p>
+          ${thuoc ? `<p>${esc(thuoc)}</p>` : ""}
         </section>
         <section>
           <h4>Dụng thần</h4>
-          <p>${esc(use.why)} Dụng thần lấy hành <strong>${esc(EL[use.el])}</strong>${use.key === "hoa" || use.key === "thong" || use.key === "chuyen" ? "" : `, trên thập thần là ${esc(use.name)}`}. Hỉ thần là <strong>${esc(EL[use.hiEl])}</strong> vì sinh cho dụng thần. Kị thần là <strong>${esc(EL[use.kiEl])}</strong> vì khắc dụng thần.</p>
+          <p>${esc(use.why)} Dụng thần lấy hành <strong>${esc(EL[use.el])}</strong>${use.key === "hoa" || use.key === "thong" || use.key === "chuyen" ? "" : `, trên thập thần là ${esc(use.name)}`}. Hỉ thần là <strong>${esc(EL[use.hiEl])}</strong> vì sinh cho dụng thần. Kị thần là <strong>${esc(EL[use.kiEl])}</strong> vì khắc dụng thần. ${esc(hiNote)}</p>
           <p>${esc(use.hau)} ${esc(use.theTinh)}</p>
           <p>${esc(elementUse(use.el))} Những năm tháng thấy ${esc(EL[use.el])} hoặc ${esc(EL[use.hiEl])} thì nên làm. Những năm thấy ${esc(EL[use.kiEl])} thì thu lại.</p>
         </section>
         <section>
           <h4>Bốn trụ</h4>
           ${pillars}
+        </section>
+        <section>
+          <h4>Thần sát</h4>
+          ${stars}
         </section>
         <section>
           <h4>Đại vận và lưu niên</h4>
