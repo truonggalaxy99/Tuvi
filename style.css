@@ -4047,6 +4047,19 @@ body.is-chart.has-luan-scroll .chart-column {
 
 }
 
+/* Desktop: chính tinh cách phụ tinh một nhịp; cột phải lùi nhẹ, vẫn chừa mép ô */
+@media (min-width: 821px) {
+
+  .main-stars {
+    padding-bottom: 8px;
+  }
+
+  .stars94-right {
+    padding-left: 7px;
+  }
+
+}
+
 
 /* Desktop-height rules không được phá mobile full-bleed */
 @media (max-width: 820px) and (max-height: 860px) {
