@@ -9432,6 +9432,83 @@ button.kd-submit:hover {
   body.is-chart .site-presence {
     opacity: 0.72;
   }
+
+  /* Lập quẻ: vừa một màn, ngày/giờ giữ một hàng */
+  #kdForm {
+    gap: 8px;
+  }
+
+  #kdForm .kd-lead,
+  #kdForm .kd-note {
+    display: none;
+  }
+
+  #kdForm .kd-field {
+    gap: 3px;
+  }
+
+  #kdForm .kd-row--3 {
+    grid-template-columns: 0.8fr 1.2fr 1fr;
+  }
+
+  #kdForm .kd-row--2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #kdForm .kd-textarea {
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+
+  #kdForm .kd-check {
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  .co-tool-modal.is-thanh-chi:has(#kdForm) .thanh-chi-banner {
+    margin: 6px 8px 0;
+    padding: 6px 8px;
+  }
+
+  .co-tool-modal.is-thanh-chi:has(#kdForm) .thanh-chi-body {
+    padding: 8px 10px 8px;
+  }
+
+  .co-tool-modal.is-thanh-chi:has(#kdForm) .thanh-chi-meander {
+    height: 10px;
+  }
+
+  .co-tool-modal.is-thanh-chi:has(#kdForm) .co-form-dismiss {
+    margin-top: 2px;
+    padding: 4px;
+  }
+
+  /* Lịch vạn niên mở từ trong app: chỉ khung lịch */
+  .van-nien--modal {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .van-nien--modal .van-nien-scene {
+    display: none !important;
+  }
+
+  /* Ô đại vận / lưu niên: can và chi xếp dọc, không tràn sang ô bên */
+  body.is-bat-tu .bt-cycle-inner td {
+    padding: 3px 1px;
+    font-size: 0.6rem;
+    line-height: 1.12;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  body.is-bat-tu .bt-cycle-pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    line-height: 1.1;
+    white-space: normal;
+  }
 }
 
 @media (max-width: 380px) {

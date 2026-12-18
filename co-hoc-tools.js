@@ -863,10 +863,10 @@
         si
       ];
     const pillarHtml = (p) =>
-      `${elSpan(p.stem, stemElClass(p.stemIdx))} ${elSpan(
-        p.branch,
-        branchElClass(p.branchIdx)
-      )}`;
+      `<span class="bt-cycle-pillar">${elSpan(
+        p.stem,
+        stemElClass(p.stemIdx)
+      )}${elSpan(p.branch, branchElClass(p.branchIdx))}</span>`;
 
     const solarCells = cols.map((c) => cell(esc(c.solar), c.key)).join("");
     const lunarCells = cols.map((c) => cell(esc(c.lunar), c.key)).join("");
