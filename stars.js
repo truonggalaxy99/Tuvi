@@ -3121,11 +3121,11 @@
         }
 
         .palace.tt-upper .palace-footer {
-          bottom: 7px !important;
+          bottom: 3.5px !important;
         }
 
         .palace.tt-lower {
-          padding-top: 7px !important;
+          padding-top: 3.5px !important;
         }
 
         .palace.tt-left .stars94-split {
