@@ -217,6 +217,7 @@
     last = now;
     const w = window.innerWidth;
     const h = window.innerHeight;
+    if (on && desktop() && !laidOut && chartReady()) enterLayout();
     sky(w, h);
     drawClouds(w, dt);
     drawDrops(w, h, dt, now);
@@ -227,10 +228,283 @@
     }
   }
 
+  const EASE = "0.9s cubic-bezier(0.22, 1, 0.36, 1)";
+  let laidOut = false;
+  let layoutToken = 0;
+
+  function chartEls() {
+    return {
+      chart: document.getElementById("chart"),
+      stage: document.getElementById("chartStage"),
+      panel: document.querySelector(".input-panel")
+    };
+  }
+
+  function clearChartInline(chart, stage) {
+    if (!chart) return;
+    chart.style.transition = "";
+    chart.style.width = "";
+    chart.style.height = "";
+    chart.style.marginLeft = "";
+    chart.style.marginRight = "";
+    chart.style.transform = "";
+    chart.style.transformOrigin = "";
+    chart.style.boxShadow = "";
+    if (!stage) return;
+    stage.style.transition = "";
+    stage.style.height = "";
+    stage.style.overflow = "";
+  }
+
+  function pinChartBox(chart, width, height) {
+    chart.style.width = width + "px";
+    chart.style.height = height + "px";
+    chart.style.marginLeft = "0";
+    chart.style.marginRight = "auto";
+    chart.style.transformOrigin = "top left";
+    chart.style.boxShadow = "0 16px 36px rgba(0, 0, 0, 0.28)";
+  }
+
+  function enterLayout() {
+    if (laidOut || !desktop()) return;
+    const { chart, stage } = chartEls();
+    const palace = chart?.querySelector(".palace");
+    if (!chart || !stage || !palace) {
+      document.documentElement.classList.add("is-relax");
+      return;
+    }
+    const from = chart.getBoundingClientRect();
+    if (from.width < 40) return;
+    const cell = palace.getBoundingClientRect();
+    const scale = cell.width / from.width;
+    laidOut = true;
+    const token = ++layoutToken;
+    const dur = reduceMotion.matches ? "0.01s linear" : EASE;
+    pinChartBox(chart, from.width, from.height);
+    chart.style.transition = "none";
+    chart.style.transform = "none";
+    stage.style.transition = "none";
+    stage.style.overflow = "hidden";
+    stage.style.height = from.height + "px";
+    document.documentElement.classList.add("is-relax");
+    const parked = chart.getBoundingClientRect();
+    const tx = from.left - parked.left;
+    const ty = from.top - parked.top;
+    chart.style.transform = "translate(" + tx + "px, " + ty + "px) scale(1)";
+    requestAnimationFrame(() => {
+      if (token !== layoutToken) return;
+      chart.style.transition = "transform " + dur + ", box-shadow " + dur;
+      stage.style.transition = "height " + dur;
+      chart.style.transform = "translate(0, 0) scale(" + scale + ")";
+      stage.style.height = (from.height * scale) + "px";
+    });
+  }
+
+  function leaveLayout() {
+    const { chart, stage, panel } = chartEls();
+    if (!laidOut || !chart) {
+      laidOut = false;
+      document.documentElement.classList.remove("is-relax");
+      clearChartInline(chart, stage);
+      return;
+    }
+    laidOut = false;
+    const token = ++layoutToken;
+    const corner = chart.getBoundingClientRect();
+    const dur = reduceMotion.matches ? "0.01s linear" : EASE;
+    if (panel) panel.style.transition = "none";
+    document.documentElement.classList.remove("is-relax");
+    clearChartInline(chart, stage);
+    const home = chart.getBoundingClientRect();
+    pinChartBox(chart, home.width, home.height);
+    chart.style.transition = "none";
+    const parked = chart.getBoundingClientRect();
+    const scale = corner.width / Math.max(home.width, 1);
+    const tx = corner.left - parked.left;
+    const ty = corner.top - parked.top;
+    chart.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
+    if (stage) {
+      stage.style.transition = "none";
+      stage.style.overflow = "hidden";
+      stage.style.height = corner.height + "px";
+    }
+    document.documentElement.classList.add("is-relax");
+    if (panel) {
+      void panel.offsetWidth;
+      panel.style.transition = "";
+    }
+    requestAnimationFrame(() => {
+      if (token !== layoutToken) return;
+      document.documentElement.classList.remove("is-relax");
+      chart.style.transition = "transform " + dur + ", box-shadow " + dur;
+      if (stage) stage.style.transition = "height " + dur;
+      const homeTx = home.left - parked.left;
+      const homeTy = home.top - parked.top;
+      chart.style.transform = "translate(" + homeTx + "px, " + homeTy + "px) scale(1)";
+      chart.style.boxShadow = "0 14px 32px rgba(90, 70, 30, 0.14)";
+      if (stage) stage.style.height = home.height + "px";
+      const done = (event) => {
+        if (event.propertyName !== "transform" || token !== layoutToken) return;
+        clearChartInline(chart, stage);
+        chart.removeEventListener("transitionend", done);
+      };
+      chart.addEventListener("transitionend", done);
+    });
+  }
+
+  const audio = {
+    ctx: null,
+    master: null,
+    nodes: [],
+    thunder: 0,
+    gen: 0
+  };
+
+  function bootAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audio.ctx) {
+      audio.ctx = new AC();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = 0;
+      audio.master.connect(audio.ctx.destination);
+    }
+    if (audio.ctx.state === "suspended") audio.ctx.resume();
+    return audio.ctx;
+  }
+
+  function noiseBuffer() {
+    const rate = audio.ctx.sampleRate;
+    const buffer = audio.ctx.createBuffer(1, rate * 2, rate);
+    const data = buffer.getChannelData(0);
+    let brown = 0;
+    for (let i = 0; i < data.length; i += 1) {
+      const white = Math.random() * 2 - 1;
+      brown = (brown + 0.02 * white) / 1.02;
+      data[i] = brown * 3.2;
+    }
+    return buffer;
+  }
+
+  function bed(type, freq, q, level) {
+    const src = audio.ctx.createBufferSource();
+    src.buffer = noiseBuffer();
+    src.loop = true;
+    const filter = audio.ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    const gain = audio.ctx.createGain();
+    gain.gain.value = level;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.master);
+    src.start();
+    audio.nodes.push(src);
+    return gain;
+  }
+
+  function stopBeds() {
+    window.clearTimeout(audio.thunder);
+    audio.thunder = 0;
+    audio.nodes.forEach((node) => {
+      try { node.stop(); } catch (err) { /* oscillator or already stopped */ }
+      try { node.disconnect(); } catch (err) { /* already gone */ }
+    });
+    audio.nodes = [];
+  }
+
+  function thunderStrike() {
+    if (!audio.ctx || scene !== "mua") return;
+    const t = audio.ctx.currentTime;
+    const src = audio.ctx.createBufferSource();
+    src.buffer = noiseBuffer();
+    const filter = audio.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(140, t);
+    filter.frequency.exponentialRampToValueAtTime(980, t + 0.12);
+    filter.frequency.exponentialRampToValueAtTime(160, t + 1.5);
+    const gain = audio.ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.85, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+    const osc = audio.ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(58, t);
+    osc.frequency.exponentialRampToValueAtTime(34, t + 1.3);
+    const rumble = audio.ctx.createGain();
+    rumble.gain.setValueAtTime(0.0001, t);
+    rumble.gain.exponentialRampToValueAtTime(0.45, t + 0.05);
+    rumble.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.master);
+    osc.connect(rumble);
+    rumble.connect(audio.master);
+    src.start(t);
+    src.stop(t + 2.4);
+    osc.start(t);
+    osc.stop(t + 1.8);
+    flash = 1;
+  }
+
+  function armThunder() {
+    window.clearTimeout(audio.thunder);
+    if (scene !== "mua" || !on) return;
+    audio.thunder = window.setTimeout(() => {
+      thunderStrike();
+      armThunder();
+    }, 8000 + Math.random() * 9000);
+  }
+
+  function beginAudio() {
+    if (!bootAudio()) return;
+    audio.gen += 1;
+    stopBeds();
+    if (scene === "gio") {
+      bed("lowpass", 680, 0.7, 0.55);
+      bed("bandpass", 320, 0.4, 0.18);
+    } else if (scene === "tuyet") {
+      bed("lowpass", 520, 0.6, 0.22);
+      bed("highpass", 2400, 0.5, 0.04);
+    } else {
+      bed("bandpass", 1400, 0.7, 0.42);
+      bed("lowpass", 480, 0.5, 0.16);
+      armThunder();
+    }
+    const now = audio.ctx.currentTime;
+    audio.master.gain.cancelScheduledValues(now);
+    audio.master.gain.setValueAtTime(audio.master.gain.value, now);
+    audio.master.gain.linearRampToValueAtTime(0.5, now + 1.1);
+  }
+
+  function endAudio() {
+    window.clearTimeout(audio.thunder);
+    audio.thunder = 0;
+    if (!audio.ctx || !audio.master) return;
+    const gen = audio.gen;
+    const now = audio.ctx.currentTime;
+    audio.master.gain.cancelScheduledValues(now);
+    audio.master.gain.setValueAtTime(audio.master.gain.value, now);
+    audio.master.gain.linearRampToValueAtTime(0, now + 0.7);
+    window.setTimeout(() => {
+      if (gen !== audio.gen) return;
+      stopBeds();
+    }, 800);
+  }
+
+  function chartReady() {
+    const chart = document.getElementById("chart");
+    if (!chart || chart.closest(".is-hidden")) return false;
+    return chart.getBoundingClientRect().width > 40;
+  }
+
   function start() {
     if (!desktop()) return;
     ensureStage();
-    document.documentElement.classList.add("is-relax");
+    if (chartReady()) enterLayout();
+    else document.documentElement.classList.add("is-relax");
+    beginAudio();
     makeField();
     if (!raf) {
       last = 0;
@@ -239,7 +513,8 @@
   }
 
   function stop() {
-    document.documentElement.classList.remove("is-relax");
+    endAudio();
+    leaveLayout();
     if (raf) {
       window.cancelAnimationFrame(raf);
       raf = 0;
