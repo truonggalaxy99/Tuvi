@@ -1025,6 +1025,16 @@
     if (dayClash) benh.push("Chi ngày bị xung. Sách coi chỗ mình dễ hao.");
     if (!benh.length) benh.push("Không thấy thế hàn, táo, hay chi ngày tử tuyệt. Bệnh không phải mặt nổi của lá gốc.");
     out.push(section("Bệnh", benh));
+
+    const tu = [];
+    if (w.nhieu(w.bag.thuong || 0) && w.yeu(w.tai)) {
+      tu.push("Thương quan nặng mà tài không có chỗ dựa. Sách xếp hướng này vào tu hành: lấy sự buông thì yên, lấy sự giữ thì mệt.");
+    }
+    if (w.strong && w.yeu(w.tai) && w.yeu(w.thuc)) {
+      tu.push("Thân vượng, không tài không thực thương, không có chỗ để hao vào việc đời. Sách coi là thiếu nơi nương.");
+    }
+    if (!tu.length) tu.push("Lá không thuộc thế thương quan không tài, cũng không phải thân vượng mà thiếu chỗ hao. Tu hành không phải mặt của lá này.");
+    out.push(section("Tu hành", tu));
     return out;
   }
 
@@ -1111,8 +1121,45 @@
       if (cols.some((other, j) => j !== i && mod((other.pillar?.branchIdx || 0) - (col.pillar?.branchIdx || 0), 12) === 6)) {
         notes.push(`${branch} thuộc hành kị bị xung, xung làm giảm kị, nên xung này cũng là hỉ.`);
       }
+      const hai = { Tý: "Mùi", Mùi: "Tý", Sửu: "Ngọ", Ngọ: "Sửu", Dần: "Tỵ", Tỵ: "Dần", Mão: "Thìn", Thìn: "Mão", Thân: "Hợi", Hợi: "Thân", Dậu: "Tuất", Tuất: "Dậu" };
+      if (hai[branch] && cols.some((other, j) => j !== i && other.pillar?.branch === hai[branch])) {
+        notes.push(`${branch} thuộc hành kị bị hại với ${hai[branch]}, hại làm giảm kị, nên hại này cũng là hỉ.`);
+      }
+      const bi = col.pillar?.branchIdx;
+      const others = cols.filter((_, j) => j !== i).map((other) => other.pillar?.branchIdx);
+      const hinh = [[2, 5, 8], [1, 7, 10]].some((trio) => trio.includes(bi) && trio.some((x) => x !== bi && others.includes(x)));
+      const hinhDoi = (bi === 0 && others.includes(3)) || (bi === 3 && others.includes(0));
+      const tuHinh = [4, 6, 9, 11].includes(bi) && others.includes(bi);
+      if (hinh || hinhDoi || tuHinh) {
+        notes.push(`${branch} thuộc hành kị gặp hình, hình làm giảm kị, nên hình này cũng là hỉ.`);
+      }
     });
-    return notes.slice(0, 2).join(" ");
+    return notes.slice(0, 3).join(" ");
+  }
+
+  function dtSeat(chart, use) {
+    const cols = chart.columns || [];
+    const stems = cols.map((col) => col.pillar?.stemIdx).filter((n) => n != null);
+    const pairs = [[0, 5], [1, 6], [2, 7], [3, 8], [4, 9]];
+    const notes = [];
+    stems.forEach((si) => {
+      if (STEM_EL[si] !== use.el) return;
+      const pair = pairs.find((item) => item.includes(si));
+      const other = pair[0] === si ? pair[1] : pair[0];
+      if (stems.includes(other)) {
+        notes.push(`Can ${STEMS[si]} của dụng thần bị hợp với ${STEMS[other]}. Sách kỵ dụng thần ngồi thiên can mà bị hợp.`);
+      }
+    });
+    const killer = mod(use.el + 3, 5);
+    if (stems.some((si) => STEM_EL[si] === killer)) {
+      notes.push(`Có can ${EL[killer]} khắc dụng thần. Sách kỵ dụng thần ngồi thiên can mà bị khắc.`);
+    }
+    const feeder = mod(use.el + 4, 5);
+    const onBranch = cols.some((col) => (col.hidden || []).some((h) => h.el === use.el) || BRANCH_CMD[col.pillar?.branch] === use.el);
+    if (onBranch && stems.some((si) => STEM_EL[si] === feeder)) {
+      notes.push(`Dụng thần có ở chi và được can ${EL[feeder]} sinh. Sách coi thế này là dụng thần có lực.`);
+    }
+    return [...new Set(notes)].slice(0, 3).join(" ");
   }
 
   function thuocText(health, w) {
@@ -1147,8 +1194,70 @@
     if (all.includes("Quả Tú")) lines.push("Quả tú chủ muộn duyên hoặc thích ở riêng.");
     if (all.includes("Kiếp Sát") || all.includes("Vong Thần")) lines.push("Kiếp sát, vong thần là hung sát. Năm đụng đúng chi ấy thì thu lại.");
     if (all.includes("không")) lines.push("Không vong làm chi rơi vào khoảng không trở nên hụt, việc của chi đó khó chắc.");
+    lines.push(...moreStars(chart));
     if (!lines.length) lines.push("Bốn trụ không lộ các sao lá đang xét.");
     return lines;
+  }
+
+  function moreStars(chart) {
+    const BR = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+    const cols = chart.columns || [];
+    const bi = cols.map((col) => col.pillar?.branchIdx);
+    const si = cols.map((col) => col.pillar?.stemIdx);
+    const lines = [];
+    const van = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
+    [0, 2].forEach((idx) => {
+      const hit = van[si[idx]];
+      if (bi.includes(hit)) lines.push(`Văn xương tại ${BR[hit]}, tra từ can ${cols[idx].label.toLowerCase()}. Chủ chữ và sự học.`);
+    });
+    const thien = [
+      { b: 5 }, { s: 6 }, { s: 3 }, { b: 8 }, { s: 8 }, { s: 7 },
+      { b: 11 }, { s: 0 }, { s: 9 }, { b: 2 }, { s: 2 }, { s: 1 }
+    ][bi[1]];
+    if (thien?.b != null && bi.includes(thien.b)) lines.push(`Thiên đức của tháng tại ${BR[thien.b]}. Đức giải hung.`);
+    if (thien?.s != null && si.includes(thien.s)) lines.push(`Thiên đức của tháng lộ can ${STEMS[thien.s]}. Đức giải hung.`);
+    const nguyet = [8, 0, 4].includes(bi[1]) ? 8 : [2, 6, 10].includes(bi[1]) ? 2 : [5, 9, 1].includes(bi[1]) ? 6 : 0;
+    if (si.includes(nguyet)) lines.push(`Nguyệt đức lộ can ${STEMS[nguyet]}. Đức giải hung, đứng sau thiên đức.`);
+    const spot = (groups, label, mean) => {
+      [0, 2].forEach((idx) => {
+        const row = groups.find((g) => g.slice(0, 3).includes(bi[idx]));
+        if (!row) return;
+        if (bi.some((b, i) => i !== idx && b === row[3])) {
+          lines.push(`${label} tại ${BR[row[3]]}, tra từ chi ${cols[idx].label.toLowerCase()}. ${mean}`);
+        }
+      });
+    };
+    spot([[11, 0, 1, 2], [2, 3, 4, 5], [5, 6, 7, 8], [8, 9, 10, 11]], "Cô thần", "Chủ xa cách người thân.");
+    spot([[8, 0, 4, 6], [2, 6, 10, 0], [5, 9, 1, 3], [11, 3, 7, 9]], "Bạch hổ", "Tai sát, năm đụng chi này thì đề phòng hao và thương.");
+    const tang = mod(bi[0] + 2, 12);
+    if (bi.some((b, i) => i !== 0 && b === tang)) lines.push(`Tang môn tại ${BR[tang]}, cách chi năm hai bước.`);
+    const namDuong = chart.gender !== "nu" ? si[0] % 2 === 0 : si[0] % 2 === 1;
+    const cau = mod(bi[0] + (namDuong ? 3 : -3), 12);
+    const giao = mod(bi[0] + (namDuong ? -3 : 3), 12);
+    if (bi.includes(cau)) lines.push(`Cấu tại ${BR[cau]}.`);
+    if (bi.includes(giao)) lines.push(`Giảo tại ${BR[giao]}.`);
+    if (chart.dayMaster.stemIdx % 2 === 0) {
+      cols.forEach((col) => {
+        if (tsIndex(chart.dayMaster.stemIdx, col.pillar.branchIdx) === 4) {
+          lines.push(`Kình dương tại ${col.pillar.branch}, trụ ${col.label.toLowerCase()}.`);
+        }
+      });
+    }
+    const hourGap = mod(bi[3] - bi[2], 12);
+    const between = mod(bi[2] + 1, 12);
+    const loc = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0][chart.dayMaster.stemIdx];
+    if (hourGap === 2 && between !== loc) lines.push("Cách giác giữa chi ngày và chi giờ. Sách coi là dễ chia lìa, kiện tụng.");
+    const loan = ["Ất Tỵ", "Đinh Tỵ", "Tân Hợi", "Mậu Thân", "Nhâm Dần", "Mậu Ngọ", "Nhâm Tý", "Bính Ngọ"];
+    const dayText = cols[2]?.pillar?.text;
+    const hourText = cols[3]?.pillar?.text;
+    if (loan.includes(dayText) && loan.includes(hourText)) lines.push("Ngày và giờ cùng thuộc cô loan. Sách coi hôn nhân dễ lệch.");
+    ["Nhâm Thìn", "Canh Tuất", "Canh Thìn", "Mậu Tuất"].forEach((pillar) => {
+      if (cols.some((col) => col.pillar?.text === pillar)) lines.push(`Có ${pillar}: khôi canh. Tính cương, có uy, cũng dễ sát phạt.`);
+    });
+    const dm = chart.dayMaster.el;
+    if (dm === 1 && (bi.includes(10) || bi.includes(11))) lines.push("Mệnh hỏa gặp Tuất hoặc Hợi: sách gọi thêm một lối thiên la.");
+    if ((dm === 4 || dm === 2) && (bi.includes(4) || bi.includes(5))) lines.push("Mệnh thủy hoặc thổ gặp Thìn hoặc Tỵ: sách gọi thêm một lối địa võng.");
+    return [...new Set(lines)];
   }
 
   function pickDaiVan(chart, age) {
@@ -1243,6 +1352,7 @@
 
     const thuoc = thuocText(health, w);
     const hiNote = hiByRemove(chart, use);
+    const seatNote = dtSeat(chart, use);
     const stars = starLines(chart).map((line) => `<p>${esc(line)}</p>`).join("");
     const faces = faceBlocks(chart, w, use).map((block) => `
         <section>
@@ -1274,6 +1384,7 @@
         <section>
           <h4>Dụng thần</h4>
           <p>${esc(use.why)} Dụng thần lấy hành <strong>${esc(EL[use.el])}</strong>${use.key === "hoa" || use.key === "thong" || use.key === "chuyen" ? "" : `, trên thập thần là ${esc(use.name)}`}. Hỉ thần là <strong>${esc(EL[use.hiEl])}</strong> vì sinh cho dụng thần. Kị thần là <strong>${esc(EL[use.kiEl])}</strong> vì khắc dụng thần. ${esc(hiNote)}</p>
+          ${seatNote ? `<p>${esc(seatNote)}</p>` : ""}
           <p>${esc(use.hau)} ${esc(use.theTinh)}</p>
           <p>${esc(elementUse(use.el))} Những năm tháng thấy ${esc(EL[use.el])} hoặc ${esc(EL[use.hiEl])} thì nên làm. Những năm thấy ${esc(EL[use.kiEl])} thì thu lại.</p>
         </section>
