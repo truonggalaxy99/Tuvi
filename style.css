@@ -1545,6 +1545,156 @@ body.is-chart {
   }
 }
 
+/* Thư giãn — chỉ desktop. Nút không có trong thanh mobile. */
+.relax-switch {
+  display: none;
+}
+
+@media (min-width: 821px) {
+  .relax-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    margin-left: 4px;
+  }
+
+  .relax-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px 0 8px;
+    border: 1px solid rgba(255, 232, 190, 0.28);
+    border-radius: 8px;
+    background: rgba(255, 248, 230, 0.1);
+    color: #fff6e6;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .relax-toggle-track {
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    background: rgba(255, 246, 230, 0.22);
+    border: 1px solid rgba(255, 232, 190, 0.35);
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  .relax-toggle-knob {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff6e6;
+    transition: transform 0.18s ease;
+  }
+
+  .relax-toggle[aria-checked="true"] .relax-toggle-knob {
+    transform: translateX(12px);
+  }
+
+  .relax-toggle[aria-checked="true"] .relax-toggle-track {
+    background: rgba(196, 163, 90, 0.85);
+    border-color: rgba(255, 220, 160, 0.7);
+  }
+
+  .relax-scenes {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .relax-scenes[hidden] {
+    display: none !important;
+  }
+
+  .relax-scenes button {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 232, 190, 0.28);
+    background: rgba(255, 248, 230, 0.08);
+    color: #fff6e6;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .relax-scenes button[aria-pressed="true"] {
+    background: rgba(255, 246, 230, 0.92);
+    color: #6a1e16;
+    border-color: transparent;
+  }
+}
+
+.relax-stage,
+.relax-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+html.is-relax .chart-view {
+  z-index: 2;
+}
+
+.relax-stage {
+  width: 100%;
+  height: 100%;
+  filter: blur(2px);
+  transform: scale(1.05);
+  opacity: 0.92;
+}
+
+.relax-veil {
+  background:
+    linear-gradient(180deg, rgba(16, 18, 24, 0.28), rgba(12, 14, 18, 0.38));
+}
+
+html.is-relax body {
+  background: transparent;
+}
+
+html.is-relax .input-panel,
+html.is-relax .community-rail-inner,
+html.is-relax .luan-cung-panel,
+html.is-relax .chart {
+  background: #fffaf0;
+}
+
+@media (max-width: 820px) {
+  html.is-relax body {
+    background: #fffdf8;
+  }
+
+  .relax-stage,
+  .relax-veil {
+    display: none !important;
+  }
+}
+
+@media print {
+  .relax-switch,
+  .relax-stage,
+  .relax-veil {
+    display: none !important;
+  }
+
+  html.is-relax body {
+    background: #fffdf8 !important;
+  }
+}
+
 
 /* Overlay lịch vạn niên trên lá số */
 .van-nien-modal[hidden] {
