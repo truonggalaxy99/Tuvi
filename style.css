@@ -5222,10 +5222,19 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .palace-header {
+    position: relative !important;
     min-height: 0 !important;
-    grid-template-columns: 34px 1fr 18px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
     gap: 0 !important;
-    align-items: start !important;
+  }
+
+  .palace-can-chi {
+    align-items: center !important;
+    text-align: center !important;
+    flex: 0 0 auto;
+    z-index: 1;
   }
 
   .branch-name,
@@ -5233,14 +5242,25 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
     font-size: var(--c-meta) !important;
     letter-spacing: 0;
     font-weight: 700 !important;
+    text-align: center !important;
+  }
+
+  .palace-age {
+    text-align: right !important;
+    z-index: 1;
   }
 
   .palace-name {
+    position: absolute !important;
+    left: 50% !important;
+    top: 0 !important;
+    transform: translateX(-50%) !important;
     font-size: var(--c-name) !important;
     gap: 2px !important;
     line-height: 1.15 !important;
     font-weight: 800 !important;
     color: var(--cinnabar-deep) !important;
+    max-width: 70%;
   }
 
   .than-marker {
@@ -5251,15 +5271,16 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   .palace-element {
     position: static !important;
     display: block !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     font-size: 5px !important;
-    text-align: left !important;
+    text-align: center !important;
     line-height: 1.05 !important;
   }
 
   .main-stars {
-    min-height: 16px !important;
-    padding: 0 2px !important;
+    min-height: 14px !important;
+    padding: 0 !important;
+    align-items: center !important;
   }
 
   .main-star-item {
@@ -5274,8 +5295,9 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   .minor-stars,
   .stars94.stars94-split {
     margin-top: 1px !important;
-    padding: 0 2px 14px !important;
-    column-gap: 3px !important;
+    padding: 0 1px 12px !important;
+    column-gap: 2px !important;
+    justify-items: center !important;
     font-size: var(--c-aux) !important;
     line-height: 1.22 !important;
     opacity: 1;
@@ -5286,10 +5308,17 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
     gap: 1px !important;
   }
 
+  .stars94-left,
+  .stars94-right {
+    padding: 0 !important;
+    align-items: center !important;
+  }
+
   .stars94-split .star94-item,
   .star94-item {
     font-size: var(--c-aux) !important;
     line-height: 1.22 !important;
+    text-align: center !important;
   }
 
   .palace-footer {
@@ -5311,19 +5340,27 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .tuan-triet-marker {
-    min-width: 40px !important;
-    height: 14px !important;
-    padding: 0 5px !important;
+    min-width: 26px !important;
+    height: 10px !important;
+    padding: 0 3px !important;
     font-size: var(--c-tt) !important;
-    letter-spacing: 0.04em !important;
+    letter-spacing: 0 !important;
   }
 
   .palace.tt-upper .palace-footer {
-    bottom: 14px !important;
+    bottom: 7px !important;
   }
 
   .palace.tt-lower {
-    padding-top: 13px !important;
+    padding-top: 7px !important;
+  }
+
+  .palace.tt-left .stars94-split {
+    padding-right: 6px !important;
+  }
+
+  .palace.tt-right .stars94-split {
+    padding-left: 6px !important;
   }
 
   .center-seal {
@@ -9128,9 +9165,9 @@ button.kd-submit:hover {
   }
 
   body.is-chart .tuan-triet-marker {
-    min-width: 40px !important;
-    height: 14px !important;
-    padding: 0 5px !important;
+    min-width: 26px !important;
+    height: 10px !important;
+    padding: 0 3px !important;
     font-size: var(--c-tt) !important;
   }
 
