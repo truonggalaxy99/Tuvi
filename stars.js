@@ -3110,29 +3110,30 @@
         padding-left: 30px !important;
       }
 
-      @media (max-width: 800px) and (not print) {
+      @media (max-width: 820px) and (not print) {
 
         .tuan-triet-marker {
-          min-width: 40px;
-          height: 13px;
-          padding: 1px 4px;
-          font-size: 7px;
+          min-width: 32px !important;
+          height: 11px !important;
+          padding: 0 3px !important;
+          font-size: 6px !important;
+          letter-spacing: 0.02em !important;
         }
 
         .palace.tt-upper .palace-footer {
-          bottom: 12px !important;
+          bottom: 11px !important;
         }
 
         .palace.tt-lower {
-          padding-top: 11px !important;
+          padding-top: 10px !important;
         }
 
         .palace.tt-left .stars94-split {
-          padding-right: 20px !important;
+          padding-right: 18px !important;
         }
 
         .palace.tt-right .stars94-split {
-          padding-left: 20px !important;
+          padding-left: 18px !important;
         }
 
       }

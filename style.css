@@ -5214,9 +5214,9 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .palace-name {
-    font-size: 8.5px !important;
+    font-size: 7.5px !important;
     gap: 1px !important;
-    line-height: 1.12 !important;
+    line-height: 1.1 !important;
     font-weight: 800 !important;
   }
 
@@ -5239,8 +5239,8 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .main-star-item {
-    font-size: 8.5px !important;
-    line-height: 1.12 !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
     font-weight: 800 !important;
     letter-spacing: 0 !important;
   }
@@ -5269,9 +5269,35 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   }
 
   .palace-footer {
-    font-size: 7px !important;
-    line-height: 1.1 !important;
+    font-size: 6.5px !important;
+    line-height: 1.05 !important;
     bottom: 1px !important;
+  }
+
+  /* Desktop đặt 11px !important — phải đè lại trên mobile */
+  .palace-footer .footer-center,
+  .palace-footer .trang-sinh,
+  .palace-footer .life-stage,
+  .palace-footer span:nth-child(2) {
+    font-size: 6.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.05 !important;
+  }
+
+  .tuan-triet-marker {
+    min-width: 32px !important;
+    height: 11px !important;
+    padding: 0 3px !important;
+    font-size: 6px !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  .palace.tt-upper .palace-footer {
+    bottom: 11px !important;
+  }
+
+  .palace.tt-lower {
+    padding-top: 10px !important;
   }
 
   .center-seal {
@@ -8237,15 +8263,23 @@ body.is-bat-tu .bt-chart-wrap {
     letter-spacing: 0;
   }
 
-  /* Giữ cùng thang chữ — không phóng to riêng trên máy hẹp */
-  .main-star-item,
   .palace-name {
-    font-size: 8.5px !important;
+    font-size: 7.5px !important;
+  }
+
+  .main-star-item {
+    font-size: 8px !important;
   }
 
   .stars94-split .star94-item,
   .star94-item {
     font-size: 7.5px !important;
+  }
+
+  .palace-footer .footer-center,
+  .palace-footer .trang-sinh,
+  .palace-footer .life-stage {
+    font-size: 6.5px !important;
   }
 }
 
@@ -9015,10 +9049,15 @@ button.kd-submit:hover {
     font-size: 7.5px !important;
   }
 
-  body.is-chart .palace-name,
+  body.is-chart .palace-name {
+    font-size: 7.5px !important;
+    line-height: 1.1 !important;
+    font-weight: 800 !important;
+  }
+
   body.is-chart .main-star-item {
-    font-size: 8.5px !important;
-    line-height: 1.12 !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
     font-weight: 800 !important;
   }
 
@@ -9033,11 +9072,26 @@ button.kd-submit:hover {
   }
 
   body.is-chart .palace-footer {
-    font-size: 7px !important;
+    font-size: 6.5px !important;
+  }
+
+  body.is-chart .palace-footer .footer-center,
+  body.is-chart .palace-footer .trang-sinh,
+  body.is-chart .palace-footer .life-stage,
+  body.is-chart .palace-footer span:nth-child(2) {
+    font-size: 6.5px !important;
+    font-weight: 700 !important;
+  }
+
+  body.is-chart .tuan-triet-marker {
+    min-width: 32px !important;
+    height: 11px !important;
+    padding: 0 3px !important;
+    font-size: 6px !important;
   }
 
   body.is-chart .center-meta strong {
-    font-size: 8.5px !important;
+    font-size: 8px !important;
   }
 
   body.is-chart .center-meta span,
