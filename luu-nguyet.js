@@ -428,14 +428,41 @@
           }
 
 
-          const body =
+          const age =
             palace.querySelector(
-              ".palace-body"
+              ".palace-age"
             );
 
 
-          if (!body) {
+          if (!age) {
             return;
+          }
+
+
+          let stack =
+            age.closest(
+              ".palace-age-stack"
+            );
+
+
+          if (!stack) {
+
+            stack =
+              document.createElement(
+                "div"
+              );
+
+            stack.className =
+              "palace-age-stack";
+
+            age.replaceWith(
+              stack
+            );
+
+            stack.appendChild(
+              age
+            );
+
           }
 
 
@@ -461,7 +488,7 @@
             `Th.${month}`;
 
 
-          body.appendChild(
+          stack.appendChild(
             label
           );
 
@@ -918,18 +945,25 @@
 
     style.textContent = `
 
+      .palace-age-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-self: end;
+        line-height: 1;
+        z-index: 1;
+      }
+
       .palace-month {
-        position: absolute;
+        position: static;
 
-        top: 1px;
-        right: 0;
+        margin: 0;
 
-        z-index: 4;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.05;
 
-        font-size: 11px;
-        font-weight: 400;
-        line-height: 1.15;
-
+        text-align: right;
         color: #111;
 
         white-space: nowrap;
@@ -947,10 +981,11 @@
         font-weight: 600;
       }
 
-      @media (max-width: 800px) {
+      @media (max-width: 820px) {
 
         .palace-month {
-          font-size: 8px;
+          font-size: var(--c-meta, 5.63px) !important;
+          line-height: 1.05;
         }
 
         .view-month-info {
