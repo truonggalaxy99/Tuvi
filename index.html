@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#f7f1e4">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=20260306u">
+  <link rel="stylesheet" href="style.css?v=20260306w">
 </head>
 
 <body>
@@ -579,6 +579,22 @@
 
             </div>
 
+            <aside class="relax-weather" id="relaxWeather" aria-label="Thời tiết nơi bạn">
+              <div class="relax-weather-top">
+                <p class="relax-weather-kicker">Thời tiết nơi bạn</p>
+                <button type="button" class="relax-weather-refresh" id="relaxWeatherRefresh">Làm mới</button>
+              </div>
+              <div class="relax-weather-body">
+                <p class="relax-weather-temp" id="relaxWeatherTemp">—</p>
+                <div class="relax-weather-copy">
+                  <p class="relax-weather-place" id="relaxWeatherPlace">Đang tìm vị trí theo mạng…</p>
+                  <p class="relax-weather-sky" id="relaxWeatherSky"></p>
+                </div>
+              </div>
+              <p class="relax-weather-facts" id="relaxWeatherFacts"></p>
+              <p class="relax-weather-note">Vị trí ước lượng từ mạng, không dùng GPS.</p>
+            </aside>
+
           </div>
 
           <div id="dichQuai" class="dich-quai" hidden aria-label="Trang dịch quái"></div>
@@ -664,7 +680,7 @@
   <script src="van-footer.js?v=20260301m"></script>
   <script src="accuracy-check.js?v=20260301t"></script>
   <script src="decor.js?v=20260301z"></script>
-  <script src="relax-mode.js?v=20260306t"></script>
+  <script src="relax-mode.js?v=20260306v"></script>
   <script src="knowledge/menh-vtl-synth-rules.js?v=20260301ap"></script>
   <script src="knowledge/cung-vtl-synth-rules.js?v=20260301ao"></script>
   <script src="knowledge/dai-van-vtl-han-rules.js?v=20260301c"></script>

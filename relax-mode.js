@@ -297,6 +297,7 @@
       stage.style.transition = "height " + dur;
       chart.style.transform = "translate(0, 0) scale(" + scale + ")";
       stage.style.height = (from.height * scale) + "px";
+      stage.style.setProperty("--relax-chart-w", Math.round(from.width * scale) + "px");
     });
   }
 
@@ -493,6 +494,150 @@
     }, 800);
   }
 
+  const WEATHER_KEY = "tuvi-wx";
+  const CITY_NAME = {
+    "Hanoi": "Hà Nội",
+    "Ha Noi": "Hà Nội",
+    "Ho Chi Minh City": "TP. Hồ Chí Minh",
+    "Ho Chi Minh": "TP. Hồ Chí Minh",
+    "Haiphong": "Hải Phòng",
+    "Hai Phong": "Hải Phòng",
+    "Da Nang": "Đà Nẵng",
+    "Danang": "Đà Nẵng",
+    "Can Tho": "Cần Thơ",
+    "Hue": "Huế",
+    "Bien Hoa": "Biên Hòa",
+    "Vung Tau": "Vũng Tàu",
+    "Nam Dinh": "Nam Định",
+    "Thai Nguyen": "Thái Nguyên",
+    "Buon Ma Thuot": "Buôn Ma Thuột"
+  };
+  let weatherTimer = 0;
+  let weatherToken = 0;
+
+  function skyName(code) {
+    const c = Number(code);
+    if (c === 0) return "Trời quang";
+    if (c === 1) return "Nắng nhẹ";
+    if (c === 2) return "Có mây";
+    if (c === 3) return "Nhiều mây";
+    if (c === 45 || c === 48) return "Sương mù";
+    if (c >= 51 && c <= 57) return "Mưa phùn";
+    if (c >= 61 && c <= 67) return "Mưa";
+    if (c >= 71 && c <= 77) return "Tuyết";
+    if (c >= 80 && c <= 82) return "Mưa rào";
+    if (c >= 85 && c <= 86) return "Mưa tuyết";
+    if (c >= 95) return "Mưa dông";
+    return "Thời tiết";
+  }
+
+  function placeName(raw) {
+    const name = String(raw || "").trim();
+    return CITY_NAME[name] || name;
+  }
+
+  function readWeatherCache() {
+    try {
+      const data = JSON.parse(sessionStorage.getItem(WEATHER_KEY) || "null");
+      if (!data || Date.now() - data.at > 10 * 60 * 1000) return null;
+      return data;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function paintWeather(data) {
+    const temp = document.getElementById("relaxWeatherTemp");
+    const place = document.getElementById("relaxWeatherPlace");
+    const sky = document.getElementById("relaxWeatherSky");
+    const facts = document.getElementById("relaxWeatherFacts");
+    if (!temp || !place || !sky || !facts || !data) return;
+    temp.textContent = data.temp == null ? "—" : Math.round(data.temp) + "°";
+    place.textContent = data.city || "Chưa rõ thành phố";
+    sky.textContent = data.sky || "";
+    const bits = [];
+    if (data.apparent != null) bits.push("Cảm giác " + Math.round(data.apparent) + "°");
+    if (data.humidity != null) bits.push("Ẩm " + Math.round(data.humidity) + "%");
+    if (data.wind != null) bits.push("Gió " + Math.round(data.wind) + " km/h");
+    if (data.low != null && data.high != null) {
+      bits.push(Math.round(data.low) + "° – " + Math.round(data.high) + "°");
+    }
+    facts.textContent = bits.join("   ·   ");
+  }
+
+  async function locateByIp() {
+    try {
+      const res = await fetch("https://get.geojs.io/v1/ip/geo.json", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const lat = Number(data.latitude);
+        const lon = Number(data.longitude);
+        if (Number.isFinite(lat) && Number.isFinite(lon)) {
+          return { lat, lon, city: placeName(data.city || data.region || data.country) };
+        }
+      }
+    } catch (err) {}
+    const res = await fetch("https://ipwho.is/", { cache: "no-store" });
+    if (!res.ok) throw new Error("ip");
+    const data = await res.json();
+    if (!data.success) throw new Error("ip");
+    return {
+      lat: Number(data.latitude),
+      lon: Number(data.longitude),
+      city: placeName(data.city || data.region || data.country)
+    };
+  }
+
+  async function loadWeather(force) {
+    if (!desktop() || !on) return;
+    const token = ++weatherToken;
+    const cached = force ? null : readWeatherCache();
+    if (cached) {
+      paintWeather(cached);
+      return;
+    }
+    const place = document.getElementById("relaxWeatherPlace");
+    if (place) place.textContent = "Đang tìm vị trí theo mạng…";
+    try {
+      const where = await locateByIp();
+      if (token !== weatherToken || !on) return;
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + where.lat +
+        "&longitude=" + where.lon +
+        "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+        "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1";
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("wx");
+      const data = await res.json();
+      if (token !== weatherToken || !on) return;
+      const current = data.current || {};
+      const daily = data.daily || {};
+      const next = {
+        at: Date.now(),
+        city: where.city,
+        temp: current.temperature_2m,
+        apparent: current.apparent_temperature,
+        humidity: current.relative_humidity_2m,
+        wind: current.wind_speed_10m,
+        sky: skyName(current.weather_code),
+        low: daily.temperature_2m_min && daily.temperature_2m_min[0],
+        high: daily.temperature_2m_max && daily.temperature_2m_max[0]
+      };
+      sessionStorage.setItem(WEATHER_KEY, JSON.stringify(next));
+      paintWeather(next);
+    } catch (err) {
+      if (token !== weatherToken) return;
+      if (place) place.textContent = "Chưa đọc được thời tiết";
+      const sky = document.getElementById("relaxWeatherSky");
+      if (sky) sky.textContent = "Thử lại sau ít phút.";
+    }
+  }
+
+  function watchWeather() {
+    window.clearInterval(weatherTimer);
+    loadWeather(false);
+    weatherTimer = window.setInterval(() => loadWeather(true), 10 * 60 * 1000);
+  }
+
   function chartReady() {
     const chart = document.getElementById("chart");
     if (!chart || chart.closest(".is-hidden")) return false;
@@ -505,6 +650,7 @@
     if (chartReady()) enterLayout();
     else document.documentElement.classList.add("is-relax");
     beginAudio();
+    watchWeather();
     makeField();
     if (!raf) {
       last = 0;
@@ -514,6 +660,9 @@
 
   function stop() {
     endAudio();
+    window.clearInterval(weatherTimer);
+    weatherTimer = 0;
+    weatherToken += 1;
     leaveLayout();
     if (raf) {
       window.cancelAnimationFrame(raf);
@@ -568,6 +717,14 @@
     save();
     if (on && desktop()) makeField();
     paintUi();
+  }
+
+  const weatherRefresh = document.getElementById("relaxWeatherRefresh");
+  if (weatherRefresh) {
+    weatherRefresh.addEventListener("click", () => {
+      if (!on || !desktop()) return;
+      loadWeather(true);
+    });
   }
 
   toggle.addEventListener("click", () => {
