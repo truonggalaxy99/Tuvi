@@ -1712,7 +1712,6 @@ html.is-relax body {
   background: transparent;
 }
 
-html.is-relax .luan-cung-panel,
 html.is-relax .chart {
   background: #fffaf0;
 }
@@ -1768,6 +1767,118 @@ html.is-relax .chart {
     color: #fff6ea;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   }
+
+  .luan-cung-panel {
+    transition:
+      background 0.9s ease,
+      border-color 0.9s ease,
+      box-shadow 0.9s ease;
+  }
+
+  html.is-relax .luan-cung-panel,
+  html.is-relax .luan-cung-card,
+  html.is-relax .luan-cung-summary,
+  html.is-relax .luan-path-nav,
+  html.is-relax .luan-topic-bar,
+  html.is-relax .luan-topic-panel-inner,
+  html.is-relax .luan-path-stepper-now {
+    background: transparent;
+    border-color: rgba(255, 246, 234, 0.22);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  html.is-relax .luan-cung-panel {
+    border-color: transparent;
+  }
+
+  html.is-relax .luan-cung-body,
+  html.is-relax .luan-rule,
+  html.is-relax .luan-tom-tat,
+  html.is-relax .luan-block--tech,
+  html.is-relax .luan-path-axis,
+  html.is-relax .luan-topic-foot {
+    border-color: rgba(255, 246, 234, 0.2);
+  }
+
+  html.is-relax .luan-cung-panel,
+  html.is-relax .luan-cung-title,
+  html.is-relax .luan-loi-binh,
+  html.is-relax .luan-block p,
+  html.is-relax .luan-rule-body,
+  html.is-relax .luan-path-howto p,
+  html.is-relax .luan-path-btn,
+  html.is-relax .luan-path-btn-sub,
+  html.is-relax .luan-axis-item,
+  html.is-relax .luan-axis-sub,
+  html.is-relax .luan-topic-blurb,
+  html.is-relax .luan-topic-foot {
+    color: #fff6ea;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  html.is-relax .luan-cung-panel-head h2,
+  html.is-relax .luan-block h4,
+  html.is-relax .luan-block--binh > h4,
+  html.is-relax .luan-path-title,
+  html.is-relax .luan-path-stepper-now strong,
+  html.is-relax .luan-topic-hint,
+  html.is-relax .luan-topic-title {
+    color: #ffc7b0;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  html.is-relax .luan-rule-title {
+    color: #d7e6f8;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  html.is-relax .luan-cung-meta,
+  html.is-relax .luan-rule-head,
+  html.is-relax .luan-axis-label,
+  html.is-relax .luan-topic-tag,
+  html.is-relax .luan-block--tech > summary {
+    color: #e8cc8e;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  html.is-relax .luan-cung-source,
+  html.is-relax .luan-rule-source,
+  html.is-relax .luan-topic-sub,
+  html.is-relax .luan-path-hint,
+  html.is-relax .luan-path-stepper-now span,
+  html.is-relax .luan-empty,
+  html.is-relax .luan-tv-year-sub {
+    color: rgba(255, 246, 234, 0.78);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  html.is-relax .luan-cung-actions button,
+  html.is-relax .luan-topic-chip,
+  html.is-relax .luan-topic-close,
+  html.is-relax .luan-topic-open-cung,
+  html.is-relax .luan-mode-tab,
+  html.is-relax .luan-path-btn,
+  html.is-relax .luan-axis-item,
+  html.is-relax .luan-axis-step {
+    background: rgba(12, 14, 18, 0.32);
+    border-color: rgba(255, 246, 234, 0.32);
+    color: #fff6ea;
+    box-shadow: none;
+  }
+
+  html.is-relax .luan-topic-chip.is-active,
+  html.is-relax .luan-path-crumb.is-active .luan-path-btn,
+  html.is-relax .luan-axis-item.is-active {
+    background: rgba(155, 44, 26, 0.88);
+    border-color: rgba(255, 214, 196, 0.7);
+    color: #fff8eb;
+  }
+
+  html.is-relax .luan-path-crumb.is-active .luan-path-btn-sub,
+  html.is-relax .luan-axis-item.is-active .luan-axis-sub {
+    color: rgba(255, 248, 235, 0.86);
+  }
 }
 
 @media (max-width: 820px) {
@@ -1790,6 +1901,18 @@ html.is-relax .chart {
 
   html.is-relax body {
     background: #fffdf8 !important;
+  }
+
+  html.is-relax .luan-cung-panel,
+  html.is-relax .luan-cung-panel * {
+    color: #2a241c !important;
+    text-shadow: none !important;
+    background: transparent !important;
+    border-color: rgba(176, 138, 74, 0.32) !important;
+  }
+
+  html.is-relax .luan-cung-panel {
+    background: #fffaf0 !important;
   }
 }
 
