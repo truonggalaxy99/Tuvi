@@ -1195,22 +1195,19 @@
     shell.root.hidden = false;
     shell.root.removeAttribute("hidden");
 
-    const luanSoon = `
-      <section class="bt-luan-soon" aria-label="Luận giải Bát tự">
-        <h3>Luận giải Bát tự</h3>
-        <p>Phần luận giải theo sách sẽ được bổ sung sau.</p>
-        <span class="bt-soon-badge">Coming soon</span>
-      </section>`;
+    const luanHtml = (chart) =>
+      window.BatTuLuan?.html?.(chart) ||
+      `<section class="bt-luan"><h3>Luận giải Bát tự</h3><p>Chưa nạp phần luận. Tải lại trang rồi thử.</p></section>`;
 
     if (!Eng?.buildChart) {
       shell.root.innerHTML =
-        `<p class="kd-error">Chưa nạp engine Bát tự. Tải lại trang rồi thử.</p>${luanSoon}`;
+        `<p class="kd-error">Chưa nạp engine Bát tự. Tải lại trang rồi thử.</p>${luanHtml(null)}`;
       return;
     }
 
     batTuLastData = data;
     const chart = Eng.buildChart(data);
-    shell.root.innerHTML = `${renderBatTuChartHtml(chart)}${luanSoon}`;
+    shell.root.innerHTML = `${renderBatTuChartHtml(chart)}${luanHtml(chart)}`;
     window.dispatchEvent(new Event("resize"));
     window.setTimeout(() => {
       shell.root.scrollIntoView({ behavior: "smooth", block: "start" });

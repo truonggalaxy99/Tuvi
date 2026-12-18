@@ -7819,6 +7819,52 @@ body.is-bat-tu [data-luan-mode-panel] {
   display: none !important;
 }
 
+.bt-luan {
+  margin: 14px 2px 20px;
+  padding: 16px 14px 8px;
+  border: 1px solid rgba(122, 95, 47, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 250, 240, 0.94);
+  color: #2a241c;
+}
+
+.bt-luan-head h3,
+.bt-luan h3 {
+  margin: 0 0 6px;
+  font-family: "Source Serif 4", "Be Vietnam Pro", serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #7a1f12;
+}
+
+.bt-luan-head p,
+.bt-luan h4 {
+  margin: 0 0 8px;
+}
+
+.bt-luan h4 {
+  margin-top: 14px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #5a3a18;
+}
+
+.bt-luan p,
+.bt-luan li {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.bt-luan ul {
+  margin: 0 0 8px;
+  padding-left: 1.15em;
+}
+
+.bt-luan strong {
+  color: #7a1f12;
+}
+
 .bt-luan-soon {
   margin: 10px 2px 16px;
   padding: 22px 16px;
