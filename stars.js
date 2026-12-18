@@ -3110,7 +3110,7 @@
         padding-left: 30px !important;
       }
 
-      @media (max-width: 820px) and (not print) {
+      @media not print and (max-width: 820px) {
 
         .tuan-triet-marker {
           min-width: 26px !important;

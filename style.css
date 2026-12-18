@@ -5297,7 +5297,7 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
     margin-top: 1px !important;
     padding: 0 1px 12px !important;
     column-gap: 2px !important;
-    justify-items: center !important;
+    justify-items: stretch !important;
     font-size: var(--c-aux) !important;
     line-height: 1.22 !important;
     opacity: 1;
@@ -5311,14 +5311,14 @@ body.luan-mode-luunhat .palace.is-luu-nhat-origin {
   .stars94-left,
   .stars94-right {
     padding: 0 !important;
-    align-items: center !important;
+    align-items: flex-start !important;
   }
 
   .stars94-split .star94-item,
   .star94-item {
     font-size: var(--c-aux) !important;
     line-height: 1.22 !important;
-    text-align: center !important;
+    text-align: left !important;
   }
 
   .palace-footer {
