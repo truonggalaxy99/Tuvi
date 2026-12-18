@@ -1210,7 +1210,10 @@
     shell.root.innerHTML = `${renderBatTuChartHtml(chart)}${luanHtml(chart)}`;
     window.dispatchEvent(new Event("resize"));
     window.setTimeout(() => {
-      shell.root.scrollIntoView({ behavior: "smooth", block: "start" });
+      const bar = document.getElementById("appToolBar");
+      const gap = (bar?.getBoundingClientRect().height || 48) + 12;
+      const top = shell.root.getBoundingClientRect().top + window.scrollY - gap;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }, 80);
   }
 

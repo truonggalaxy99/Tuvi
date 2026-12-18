@@ -7919,6 +7919,7 @@ body.is-dich-quai .dich-quai {
   margin: 0;
   padding: 0 2px 8px;
   min-width: 0;
+  scroll-margin-top: calc(var(--app-tool-bar-h) + env(safe-area-inset-top) + 12px);
 }
 
 body.is-bat-tu .bat-tu-view {
