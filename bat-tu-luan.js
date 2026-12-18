@@ -226,110 +226,192 @@
     return map[key] || `${where}: ${name}.`;
   }
 
-  function faceBlocks(chart, w, use) {
-    const g = chart.gender;
-    const lines = [];
-    if (w.tai > 1.2 && w.weak) {
-      lines.push("Tài có mặt nhưng thân chưa gánh nổi. Tiền dễ thấy mà khó giữ, phải chờ vận tỷ kiếp hoặc ấn thì mới gom được.");
-    } else if (w.tai > 1.2 && w.strong) {
-      lines.push("Thân đủ sức gánh tài. Lộc đến từ việc mình làm chủ được, không phải từ chỗ trông người khác.");
-    } else if (w.tai < 0.45) {
-      lines.push("Tài tinh mỏng. Của cải không phải mặt nổi của lá số; muốn khá phải nhờ vận tài đến mà dụng thần không bị phá.");
-    } else {
-      lines.push("Tài ở mức vừa. Giữ nghề đều đặn lợi hơn là đổi hướng liên tục.");
-    }
-
-    if (w.quan > 1.4 && w.weak) {
-      lines.push(g === "nu"
-        ? "Quan sát nặng, thân yếu. Danh và hôn nhân đều có áp lực; cần ấn hoặc tỷ kiếp đỡ thì mới yên."
-        : "Quan sát nặng, thân yếu. Chức trách dễ thành gánh, kỵ nhận việc quá sức khi vận chưa trợ thân.");
-    } else if (w.quan > 0.8 && !w.weak) {
-      lines.push(g === "nu"
-        ? "Quan tinh có lực, thân chịu được. Dễ có danh phận và một mối chính hơn là nhiều mối rối."
-        : "Quan tinh có lực, thân chịu được. Hợp công việc có chức, có phép, có người trên rõ ràng.");
-    } else {
-      lines.push(g === "nu"
-        ? "Quan tinh không dày. Hôn nhân và danh vị không đến theo đường khoa bảng; xem thêm vận quan khi luận từng năm."
-        : "Quan tinh không dày. Công danh không phải đường duy nhất; tài hoặc thực thương có thể là chỗ đứng.");
-    }
-
-    if (g === "nu") {
-      lines.push(w.quan > 0.7
-        ? "Hôn nhân nữ lấy quan sát làm chỗ xét. Quan thanh, thân không quá yếu thì thuận; quan lẫn sát hoặc bị thương quan phá thì dễ trễ, dễ lệch."
-        : "Quan tinh nhạt. Hôn nhân không kết sớm theo kiểu cổ, hoặc đến bằng đường khác với chức phận.");
-    } else {
-      lines.push(w.tai > 0.7
-        ? "Hôn nhân nam lấy tài tinh làm chỗ xét. Tài ngồi vững, thân gánh được thì vợ và việc nhà đỡ; tài quá nhiều mà thân yếu thì mối chính khó yên."
-        : "Tài tinh nhạt. Duyên vợ không phải mặt mạnh trên lá gốc; xem năm vận tài đến mới luận kỹ.");
-    }
-
-    if (w.an > 0.8) {
-      lines.push("Ấn có mặt: mẹ, thầy, bằng cấp hoặc người đỡ đầu đóng vai trò thật. Ấn quá vượng thì dễ ỷ lại, học nhiều mà ra việc chậm.");
-    } else {
-      lines.push("Ấn mỏng: ít chỗ dựa bằng giấy tờ hay gia phong. Việc do tự mình đứng ra thì hợp hơn.");
-    }
-
-    if (w.ty > 1.3) {
-      lines.push("Tỷ kiếp đông: anh em, cộng sự nhiều. Được việc khi cần người, hao của khi cùng tranh một mối lợi.");
-    } else if (w.ty < 0.35) {
-      lines.push("Tỷ kiếp ít: anh em không phải chỗ nhờ chính. Một mình quyết thì hơn là chia phần.");
-    } else {
-      lines.push("Tỷ kiếp vừa: anh em có mặt nhưng không lấn át nhật chủ.");
-    }
-
-    if (w.thuc > 0.8) {
-      lines.push(g === "nu"
-        ? "Thực thương có lực. Con cái và tài hoa đi cùng; nữ gặp thực thương mà quan yếu thì con dễ nuôi, danh thì chậm."
-        : "Thực thương có lực. Con cái, kỹ năng và miệng tiếng là chỗ phát; kỵ để thương quan đè chính quan khi đang cầu chức.");
-    } else {
-      lines.push("Thực thương mỏng. Con cái và sự biểu đạt không phải trục chính của lá gốc.");
-    }
-
-    if (use.el === godEl(w.dm, "chinhTai") || use.key === "chinhTai" || use.key === "thienTai") {
-      lines.push("Dụng thần thuộc tài, nên những năm tháng thấy tài tinh mà không bị tỷ kiếp phá là những lúc dễ khá.");
-    } else if (groupOf(use.key) === "quan") {
-      lines.push("Dụng thần thuộc quan, nên những năm có quan tinh thanh, không bị thương quan khắc, là những lúc danh và việc dễ thành.");
-    } else if (groupOf(use.key) === "an") {
-      lines.push("Dụng thần thuộc ấn, nên những năm được ấn sinh, tránh năm tài quá nặng phá ấn.");
-    } else if (groupOf(use.key) === "thuc") {
-      lines.push("Dụng thần thuộc thực thương, nên những năm tiết được khí thân, tránh năm ấn quá nặng đè mất thực thần.");
-    } else {
-      lines.push("Dụng thần thuộc tỷ kiếp, nên những năm được người cùng phe trợ, tránh năm quan sát quá nặng đè thân.");
-    }
-    return lines;
+  function whereGods(chart, keys) {
+    const labels = [];
+    (chart.columns || []).forEach((col) => {
+      if (keys.includes(col.shiShenKey)) labels.push(`trụ ${col.label.toLowerCase()} (${col.pillar?.text || ""})`);
+      (col.hidden || []).forEach((h) => {
+        if (keys.includes(h.shiShenKey)) {
+          labels.push(`tàng ${h.stemOnly} ở trụ ${col.label.toLowerCase()}`);
+        }
+      });
+    });
+    return labels;
   }
 
-  function luckLine(item, w, use, kind) {
-    if (!item) return kind === "dv" ? "Chưa xác định được đại vận đang chạy." : "Chưa xác định được lưu niên năm nay.";
-    const key = window.BatTuEngine
-      ? (function () {
-          const daySi = w.daySi;
-          const si = item.stemIdx;
-          if (daySi == null || si == null) return "";
-          const me = STEM_EL[daySi];
-          const ot = STEM_EL[si];
-          const same = (daySi % 2) === (si % 2);
-          const diff = mod(ot - me, 5);
-          if (diff === 0) return same ? "bi" : "kiep";
-          if (diff === 1) return same ? "thuc" : "thuong";
-          if (diff === 2) return same ? "thienTai" : "chinhTai";
-          if (diff === 3) return same ? "thienQuan" : "chinhQuan";
-          return same ? "thienAn" : "chinhAn";
-        })()
-      : "";
-    const god = GOD[key] || "thần của vận";
-    const el = item.elName || EL[item.el] || "";
-    const helps = item.el === use.el || item.el === use.hiEl;
-    const hurts = item.el === use.kiEl;
-    const tone = helps
-      ? "đi cùng dụng thần hoặc hỉ thần, là đoạn nên tiến."
-      : hurts
-        ? "đụng kị thần, nên giữ, không mở việc lớn chỉ vì thấy cơ hội."
-        : "không phá cũng không nâng dụng thần rõ, cứ việc đang có mà làm.";
-    if (kind === "dv") {
-      return `Đại vận ${item.label || ""} (${item.text || item.stem + " " + item.branch}) là ${god} ${el}. Vận này ${tone}`;
+  function place(chart, keys, fallback) {
+    const found = whereGods(chart, keys);
+    if (!found.length) return fallback;
+    return found.slice(0, 3).join(", ");
+  }
+
+  function elementUse(el) {
+    return [
+      "Mộc hợp hướng đông, việc học, gỗ, giấy tờ và sự khởi đầu.",
+      "Hỏa hợp hướng nam, việc sáng, lễ nghi, năng lượng và chỗ đông người.",
+      "Thổ hợp trung cung, nhà đất, kho, vai trò đứng giữa hai bên.",
+      "Kim hợp hướng tây, kỷ luật, kim khí, quyết đoán và việc cần phép.",
+      "Thủy hợp hướng bắc, lưu thông, chữ nghĩa, đi lại và mưu tính."
+    ][el] || "";
+  }
+
+  function section(title, paragraphs) {
+    return { title, paragraphs };
+  }
+
+  function faceBlocks(chart, w, use) {
+    const g = chart.gender === "nu" ? "nu" : "nam";
+    const taiPlace = place(chart, GROUP.tai, "không thấy tài tinh nổi trên bốn trụ");
+    const quanPlace = place(chart, GROUP.quan, "không thấy quan sát nổi trên bốn trụ");
+    const anPlace = place(chart, GROUP.an, "ấn không ngồi thành một trụ");
+    const tyPlace = place(chart, GROUP.ty, "tỷ kiếp không thành thế");
+    const thucPlace = place(chart, GROUP.thuc, "thực thương không thành thế");
+    const out = [];
+
+    const tai = [];
+    if (w.tai < 0.45) {
+      tai.push(`Tài tinh mỏng, ${taiPlace}. Lá gốc không lấy tiền bạc làm mặt chính. Muốn khá phải đợi vận hoặc năm mang hành ${EL[controls(w.dm)]}, và năm đó không phá dụng thần.`);
+      tai.push("Khi tài chưa có gốc, làm nghề đều và giữ vốn chắc hơn là mở rộng liên tục.");
+    } else if (w.weak) {
+      tai.push(`Tài có mặt tại ${taiPlace}, nhưng thân đang yếu nên chưa gánh hết. Tiền dễ đi qua tay: thấy việc, nhận việc, rồi hao vì không đủ sức giữ.`);
+      tai.push("Hợp chờ vận tỷ kiếp hoặc ấn đỡ thân rồi mới ôm việc lớn. Tài đến một mình, thân hụt, thì của khó thành của mình.");
+    } else {
+      tai.push(`Tài có mặt tại ${taiPlace}, thân đủ sức gánh. Lộc đến từ việc mình đứng ra làm, không phải từ chỗ trông người khác chia.`);
+      tai.push(w.tai > 2
+        ? "Tài nhiều. Giỏi gom nhưng cũng dễ ôm quá nhiều mối một lúc. Chọn một nghề chính, để mối phụ ở vòng ngoài."
+        : "Tài vừa sức. Giữ một đường làm ăn ổn định sẽ bền hơn là đổi nghề theo từng năm.");
     }
-    return `Lưu niên ${item.year || ""} (${item.text || ""}) là ${god} ${el}. Năm này ${tone}`;
+    out.push(section("Tài vận", tai));
+
+    const quan = [];
+    if (w.quan < 0.45) {
+      quan.push(`Quan sát mỏng, ${quanPlace}. Công danh không phải trục sẵn của lá gốc. Có thể đứng bằng tài hoặc bằng nghề tay, không nhất thiết bằng chức.`);
+    } else if (w.weak && w.quan > 1.2) {
+      quan.push(`Quan sát nặng tại ${quanPlace}, thân lại yếu. Chức trách dễ thành áp lực: việc đến nhiều hơn sức chịu, dễ mắc lỗi vì gắng.`);
+      quan.push("Kỵ nhận vai quá lớn khi vận chưa trợ thân. Có ấn hóa quan thì áp lực ấy mới thành danh.");
+    } else {
+      quan.push(`Quan sát có lực tại ${quanPlace}, thân chịu được. Hợp chỗ có phép tắc, có người trên, có việc rõ người chịu trách nhiệm.`);
+      quan.push(w.thuc > w.quan
+        ? "Thực thương cũng mạnh. Miệng và tài hoa dễ chạm vào khuôn phép. Muốn giữ chức thì bớt chống, lấy tài hoa phục vụ việc chứ không phải để cãi."
+        : "Quan không bị thực thương lấn. Danh dễ đi theo đường ngay hơn là đường phá cách.");
+    }
+    out.push(section(g === "nu" ? "Quan vận và danh vị" : "Quan vận", quan));
+
+    const hon = [];
+    if (g === "nu") {
+      hon.push(w.quan > 0.6
+        ? `Hôn nhân nữ xét ở quan sát, hiện thấy tại ${quanPlace}. Một quan thanh, thân không quá yếu, thì dễ một mối chính.`
+        : "Quan tinh nhạt. Duyên không nằm sẵn trên lá gốc, thường đến khi vận quan hoặc năm quan xuất hiện.");
+      hon.push(w.thuc > 1 && w.quan > 0.5
+        ? "Thương quan gặp quan: dễ lời qua tiếng lại với người bạn đời, hoặc kết muộn vì không chịu khuôn. Có ấn ở giữa thì đỡ."
+        : "Ít thế thương quan phá quan. Nếu kết, mối chính đỡ bị chính mình phá.");
+    } else {
+      hon.push(w.tai > 0.6
+        ? `Hôn nhân nam xét ở tài tinh, hiện thấy tại ${taiPlace}. Tài ngồi vững và thân gánh được thì việc vợ và việc nhà cùng đi.`
+        : "Tài tinh nhạt. Duyên vợ không phải mặt mạnh của lá gốc; xem vận tài đến mới luận từng đoạn.");
+      hon.push(w.ty > 1.4 && w.tai > 0.5
+        ? "Tỷ kiếp đông mà tài cũng có. Dễ tranh, dễ chia, người thứ ba hoặc bạn bè xen vào việc nhà. Của chung và của riêng nên tách."
+        : "Tỷ kiếp không lấn tài. Mối chính đỡ bị anh em hoặc bạn cùng phe kéo lệch.");
+    }
+    out.push(section("Hôn nhân", hon));
+
+    const me = [];
+    if (w.an > 0.8) {
+      me.push(`Ấn có mặt tại ${anPlace}. Mẹ, thầy, bằng cấp hoặc người đỡ đầu thực sự tham gia vào đời. Nhờ người trên và nhờ chữ thì được việc.`);
+      me.push(w.an > 2.2
+        ? "Ấn nhiều quá thì dễ học mãi, nghĩ mãi, ra việc chậm, hoặc ỷ vào người đỡ. Ấn là chỗ dựa, không phải chỗ ở lì."
+        : "Ấn vừa. Học một nghề cho vững rồi đem ra làm, hơn là đổi môn liên tục.");
+    } else {
+      me.push(`Ấn mỏng, ${anPlace}. Ít chỗ dựa bằng gia phong hay bằng cấp. Việc do mình đứng ra thì hợp hơn là chờ người trên sắp.`);
+    }
+    out.push(section("Cha mẹ và chỗ dựa", me));
+
+    const ae = [];
+    if (w.ty > 1.3) {
+      ae.push(`Tỷ kiếp đông tại ${tyPlace}. Anh em, cộng sự nhiều. Được việc khi cần người đứng cùng, hao của khi cùng tranh một mối lợi.`);
+      ae.push("Hợp tác thì được, nhưng phần phải rõ. Không gom tiền chung một túi mà không ai cầm sổ.");
+    } else if (w.ty < 0.4) {
+      ae.push("Tỷ kiếp ít. Anh em không phải chỗ nhờ chính. Một mình quyết thì hơn là chia năm xẻ bảy.");
+    } else {
+      ae.push(`Tỷ kiếp vừa, thấy tại ${tyPlace}. Anh em có mặt nhưng không lấn nhật chủ. Nhờ được việc nhỏ, không giao cả vận mệnh cho họ.`);
+    }
+    out.push(section("Anh em, bạn bè", ae));
+
+    const con = [];
+    if (w.thuc > 0.8) {
+      con.push(`Thực thương có lực tại ${thucPlace}. Con cái, tay nghề và sự biểu đạt cùng một gốc. Có cái để dạy, có cái để khoe, cũng có cái để va chạm.`);
+      con.push(g === "nu" && w.quan > 0.6
+        ? "Nữ mà thực thương mạnh, quan cũng có: con dễ gắn với mẹ, danh và chồng thì cần nhường chứ không nên dùng tài hoa để áp."
+        : "Muốn con cái và danh cùng yên thì đừng để thực thương phá quan trong những năm đang cầu chức.");
+    } else {
+      con.push("Thực thương mỏng. Con cái không phải trục nổi của lá gốc. Việc con đến muộn hoặc đến ít thì không lấy đó làm lỗi của vận.");
+    }
+    out.push(section("Con cái", con));
+    return out;
+  }
+
+  function godKey(daySi, si) {
+    if (daySi == null || si == null) return "";
+    const me = STEM_EL[daySi];
+    const ot = STEM_EL[si];
+    const same = (daySi % 2) === (si % 2);
+    const diff = mod(ot - me, 5);
+    if (diff === 0) return same ? "bi" : "kiep";
+    if (diff === 1) return same ? "thuc" : "thuong";
+    if (diff === 2) return same ? "thienTai" : "chinhTai";
+    if (diff === 3) return same ? "thienQuan" : "chinhQuan";
+    return same ? "thienAn" : "chinhAn";
+  }
+
+  function yearPillar(year) {
+    const si = mod(year - 4, 10);
+    const bi = mod(year - 4, 12);
+    const stems = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+    const branches = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+    return {
+      year,
+      stem: stems[si],
+      branch: branches[bi],
+      stemIdx: si,
+      text: `${stems[si]} ${branches[bi]}`,
+      el: STEM_EL[si],
+      elName: EL[STEM_EL[si]]
+    };
+  }
+
+  function toneOf(item, use, kind) {
+    if (!item || item.el == null) return "chưa đủ can chi để so với dụng thần.";
+    if (item.el === use.el) return "Đúng dụng thần. Nên tiến việc đã chọn, không mở thêm thứ phá cục.";
+    if (item.el === use.hiEl) return "Là hỉ thần, sinh cho dụng thần. Việc đang làm dễ xuôi hơn lúc bình thường.";
+    if (item.el === use.kiEl) return "Là kị thần, khắc dụng thần. Nên giữ, thu, không nhận việc lớn chỉ vì thấy có cửa.";
+    return kind === "dv"
+      ? "Không nâng cũng không phá dụng thần rõ. Mười năm này giữ việc đang có."
+      : "Không nâng cũng không phá dụng thần rõ. Cứ việc đang có mà làm, đừng đổi hướng vì một năm.";
+  }
+
+  function describeLuck(item, w, use, kind) {
+    if (!item) return "";
+    const key = godKey(w.daySi, item.stemIdx);
+    const god = GOD[key] || "một thần";
+    const label = item.text || `${item.stem || ""} ${item.branch || ""}`.trim();
+    const head = kind === "dv"
+      ? `Đại vận ${item.label || ""} · ${label}`
+      : `Năm ${item.year || ""} · ${label}`;
+    const branchEl = BRANCH_CMD[item.branch];
+    const branchNote = branchEl == null
+      ? ""
+      : ` Chi ${item.branch} thuộc ${EL[branchEl]}.`;
+    return `${head} mang ${god} (${item.elName || EL[item.el] || ""}). ${toneOf(item, use, kind)}${branchNote}`;
+  }
+
+  function pickDaiVan(chart, age) {
+    const list = Array.isArray(chart.daiVan) ? chart.daiVan : (chart.daiVan?.list || []);
+    if (!list.length) return { list, cur: null, next: null };
+    const cur = list.find((d) => age >= d.age0 && age <= d.age1) ||
+      list.find((d) => age < d.age0) ||
+      list[list.length - 1];
+    const idx = list.indexOf(cur);
+    return { list, cur, next: idx >= 0 ? list[idx + 1] : null };
   }
 
   function html(chart) {
@@ -362,16 +444,54 @@
       hau = " Sinh tháng lạnh, hỏa là yếu tố điều hậu đáng kể khi cục hàn.";
     }
 
-    const ageNow = chart.birthYear
-      ? new Date().getFullYear() - chart.birthYear + 1
-      : 0;
-    const dv = (chart.daiVan?.list || []).find((d) => ageNow >= d.age0 && ageNow <= d.age1);
+    let birth = Number(chart.birthYear);
+    if (!birth && chart.solarText) {
+      const m = String(chart.solarText).match(/(19|20)\d{2}/);
+      if (m) birth = Number(m[0]);
+    }
     const yearNow = new Date().getFullYear();
-    const ln = (chart.luuNien || []).find((d) => d.year === yearNow) ||
-      (chart.luuNien || []).find((d) => d.age === ageNow);
+    const ageNow = birth ? yearNow - birth + 1 : 0;
+    const picked = pickDaiVan(chart, ageNow);
+    const thisYear = yearPillar(yearNow);
+    const nextYear = yearPillar(yearNow + 1);
 
-    const pillars = chart.columns.map((col) => `<li>${esc(pillarLine(col, chart.gender))}</li>`).join("");
-    const faces = faceBlocks(chart, w, use).map((t) => `<p>${esc(t)}</p>`).join("");
+    const heavy = [
+      ["quan sát", w.quan],
+      ["tài", w.tai],
+      ["ấn", w.an],
+      ["tỷ kiếp", w.ty],
+      ["thực thương", w.thuc]
+    ].sort((a, b) => b[1] - a[1]);
+    const heavyText = heavy.filter((x) => x[1] >= 0.8).map((x) => x[0]).join(", ") || "không có thần nào lấn hẳn";
+
+    const pillars = chart.columns.map((col) => {
+      const hidden = (col.hidden || [])
+        .map((h) => `${h.stemOnly} là ${h.shiShen?.name || GOD[h.shiShenKey] || ""}`)
+        .join("; ");
+      const ts = col.truongSinh ? ` Nhật chủ gặp chi này ở vòng ${col.truongSinh}.` : "";
+      return `<p><strong>${esc(col.label)} · ${esc(col.pillar?.text || "")}</strong>. ${esc(pillarLine(col, chart.gender))} Tàng can: ${esc(hidden || "—")}.${esc(ts)}</p>`;
+    }).join("");
+
+    const luckBits = [];
+    if (picked.cur) {
+      luckBits.push(describeLuck(picked.cur, w, use, "dv"));
+      luckBits.push(ageNow
+        ? `Năm nay tính tuổi mụ khoảng ${ageNow}, đang nằm trong vận này.`
+        : "Đang lấy vận gần nhất trên lá vì chưa chốt được tuổi.");
+    } else {
+      luckBits.push("Lá chưa kèm danh sách đại vận, nên chưa luận từng vận 10 năm.");
+    }
+    if (picked.next) {
+      luckBits.push(`Vận kế tiếp ${describeLuck(picked.next, w, use, "dv").replace(/^Đại vận /, "")}`);
+    }
+    luckBits.push(describeLuck(thisYear, w, use, "ln"));
+    luckBits.push(`Năm sau, ${describeLuck(nextYear, w, use, "ln").replace(/^Năm \d+ · /, "")}`);
+
+    const faces = faceBlocks(chart, w, use).map((block) => `
+        <section>
+          <h4>${esc(block.title)}</h4>
+          ${block.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+        </section>`).join("");
 
     return `
       <article class="bt-luan" aria-label="Luận giải Bát tự">
@@ -381,25 +501,27 @@
         </header>
         <section>
           <h4>Nhật chủ</h4>
-          <p>${esc(day.stem)} ${esc(day.elName)} (${day.yang ? "Dương" : "Âm"}) ${esc(bandText)}. ${esc(w.seasonText)}, ${esc(rootText)}. Phần trợ thân (tỷ kiếp, ấn) và phần hao thân (thực thương, tài, quan sát) lệch về ${w.strong ? "phía trợ" : w.weak ? "phía hao" : "thế gần đều"}.</p>
+          <p>${esc(day.stem)} ${esc(day.elName)} (${day.yang ? "Dương" : "Âm"}) ${esc(bandText)}. ${esc(w.seasonText)}, ${esc(rootText)}. Trên lá, phần nổi là ${esc(heavyText)}. Trợ thân là tỷ kiếp với ấn; hao thân là thực thương, tài và quan sát. Thế lá lệch về ${w.strong ? "phía trợ, thân có sức nhưng cần chỗ tiết hoặc chỗ chế" : w.weak ? "phía hao, thân cần được sinh hoặc được đỡ trước khi gánh việc" : "thế gần đều, giữ trung đạo, đừng đẩy một thần lên quá cao"}.</p>
+          <p>${w.roots >= 2
+            ? "Có căn ở nhiều chi thì sức không phải sức nổi. Gặp vận khắc vẫn đứng được, miễn là dụng thần không bị phá cùng lúc."
+            : w.roots === 1
+              ? "Chỉ một căn. Sức có chỗ tựa nhưng không dư. Vận phá đúng chi có căn thì lá yếu đi rõ."
+              : "Không thấy căn. Sức chủ yếu nhờ thiên can phù lên, gặp vận khắc can ấy thì dễ hụt."}</p>
         </section>
         <section>
           <h4>Dụng thần</h4>
-          <p>${esc(use.why)} Dụng thần lấy hành <strong>${esc(EL[use.el])}</strong> (${esc(use.name)}). Hỉ thần là <strong>${esc(EL[use.hiEl])}</strong>, vì sinh cho dụng thần. Kị thần là <strong>${esc(EL[use.kiEl])}</strong>, vì khắc dụng thần.${esc(hau)}</p>
+          <p>${esc(use.why)} Dụng thần lấy hành <strong>${esc(EL[use.el])}</strong>, trên thập thần là ${esc(use.name)}. Hỉ thần là <strong>${esc(EL[use.hiEl])}</strong> vì sinh cho dụng thần. Kị thần là <strong>${esc(EL[use.kiEl])}</strong> vì khắc dụng thần.${esc(hau)}</p>
+          <p>${esc(elementUse(use.el))} Những năm tháng thấy ${esc(EL[use.el])} hoặc ${esc(EL[use.hiEl])} thì nên làm. Những năm thấy ${esc(EL[use.kiEl])} thì thu lại, không lấy một cơ hội ngắn để đổi cả hướng.</p>
         </section>
         <section>
           <h4>Bốn trụ</h4>
-          <ul>${pillars}</ul>
+          ${pillars}
         </section>
         <section>
           <h4>Đại vận và lưu niên</h4>
-          <p>${esc(luckLine(dv, w, use, "dv"))}</p>
-          <p>${esc(luckLine(ln, w, use, "ln"))}</p>
+          ${luckBits.map((p) => `<p>${esc(p)}</p>`).join("")}
         </section>
-        <section>
-          <h4>Tài, quan, hôn nhân, lục thân</h4>
-          ${faces}
-        </section>
+        ${faces}
       </article>`;
   }
 
