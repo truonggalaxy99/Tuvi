@@ -150,11 +150,140 @@
     };
   }
 
-  function pickUseful(w) {
+  const HIDDEN = [
+    [9], [5, 9, 7], [0, 2, 4], [1], [4, 1, 9], [2, 6, 4],
+    [3, 5], [5, 3, 1], [6, 8, 4], [7], [4, 7, 3], [8, 0]
+  ];
+  const YANG_CS = { 0: 11, 2: 2, 4: 2, 6: 5, 8: 8 };
+  const YIN_CS = { 1: 6, 3: 9, 5: 9, 7: 0, 9: 3 };
+  const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+
+  function tsIndex(daySi, branchI) {
+    const yang = daySi % 2 === 0;
+    const start = yang ? YANG_CS[daySi] : YIN_CS[daySi];
+    if (start == null) return -1;
+    return yang ? mod(branchI - start, 12) : mod(start - branchI, 12);
+  }
+
+  function stemShows(chart, si) {
+    return (chart.columns || []).some((col) => col.pillar?.stemIdx === si);
+  }
+
+  function detectCach(chart) {
+    const day = chart.dayMaster;
+    const month = chart.columns[1];
+    const bi = month.pillar.branchIdx;
+    const branch = month.pillar.branch;
+    const tap = ["Thìn", "Tuất", "Sửu", "Mùi"].includes(branch);
+    const hidden = HIDDEN[bi] || [];
+    const step = tsIndex(day.stemIdx, bi);
+
+    if (!tap && step === 3) {
+      return {
+        name: "Kiến lộc",
+        kind: "ngoai",
+        key: "bi",
+        via: "Chi tháng là lộc (lâm quan) của can ngày. Sách xếp vào ngoại cách, xét trước bát cách."
+      };
+    }
+    if (!tap && step === 4) {
+      const yang = day.stemIdx % 2 === 0;
+      return {
+        name: yang ? "Kình dương" : "Dương nhận",
+        kind: "ngoai",
+        key: "kiep",
+        via: "Chi tháng là đế vượng của can ngày. Sách gọi kình dương với can dương, dương nhận với can âm."
+      };
+    }
+
+    const roles = hidden.map((si, idx) => ({
+      si,
+      qi: idx === 0 ? "bản khí" : idx === 1 ? "trung khí" : "dư khí",
+      key: godKey(day.stemIdx, si),
+      show: stemShows(chart, si)
+    }));
+    const eight = roles.find((r) => r.show && r.key !== "bi" && r.key !== "kiep");
+    if (eight) {
+      return {
+        name: GOD[eight.key],
+        kind: "chinh",
+        key: eight.key,
+        via: `${eight.qi} ${STEMS[eight.si]} của tháng ${branch} lộ trên thiên can, phối với can ngày thành ${GOD[eight.key]}.`
+      };
+    }
+    const ban = roles[0];
+    return {
+      name: ban && ban.key !== "bi" && ban.key !== "kiep" ? GOD[ban.key] : "chưa vào bát cách",
+      kind: "tam",
+      key: ban ? ban.key : "",
+      via: tap
+        ? "Tháng tạp khí (Thìn, Tuất, Sửu, Mùi) mà không có can tàng lộ lên. Tạm lấy bản khí, sách coi là chưa thành cách rõ."
+        : "Không có can tàng của tháng lộ lên thiên can. Tạm lấy bản khí của lệnh tháng."
+    };
+  }
+
+  function cachHealth(cach, w, chart) {
+    const reasons = [];
+    const monthBi = chart.columns[1].pillar.branchIdx;
+    const clash = chart.columns.some((col, i) => i !== 1 && mod((col.pillar?.branchIdx || 0) - monthBi, 12) === 6);
+    if (clash) reasons.push("Chi tháng bị xung. Sách ghi cách nào gặp hình, xung, hại cũng dễ bị phá.");
+    const g = groupOf(cach.key);
+    if (g === "quan" && cach.key === "chinhQuan" && w.bag.thienQuan > 0.4 && w.bag.thuong > 0.4 && w.an < 0.4) {
+      reasons.push("Chính quan gặp thương quan mà không có ấn hộ.");
+    }
+    if (g === "quan" && cach.key === "chinhQuan" && w.bag.thienQuan > 0.5) {
+      reasons.push("Chính quan lẫn thất sát, sách gọi là hỗn tạp.");
+    }
+    if (g === "tai" && w.strong && w.ty > 1.4 && w.tai < 1) {
+      reasons.push("Thân vượng, tài yếu, tỷ kiếp nhiều, tài bị đoạt.");
+    }
+    if (g === "an" && w.weak && w.tai > 1.2 && w.an < 0.8) {
+      reasons.push("Thân nhược, ấn yếu, tài mạnh phá ấn.");
+    }
+    if (g === "thuc" && cach.key === "thuong" && (w.bag.chinhQuan > 0.4 || w.bag.thienQuan > 0.4) && w.an < 0.4) {
+      reasons.push("Thương quan gặp quan mà không có ấn hóa.");
+    }
+    if (g === "thuc" && w.strong && w.thuc < 0.6 && w.an > 1.2) {
+      reasons.push("Thân vượng, thực thương yếu, ấn nhiều đè mất.");
+    }
+    let label = "thành";
+    if (reasons.length) label = "có chỗ bị phá";
+    else if (w.weak && (g === "quan" || g === "tai" || g === "thuc") && w.pressure > w.support + 4) {
+      label = "thái quá";
+      reasons.push("Thần của cách mạnh, nhật chủ yếu, sách gọi là thái quá.");
+    } else if (w.strong && (g === "quan" || g === "tai") && w[g] < 0.5) {
+      label = "bất cập";
+      reasons.push("Thân vượng mà thần của cách không đủ lực, sách gọi là bất cập.");
+    }
+    if (!reasons.length) reasons.push("Chưa thấy điều sách liệt vào phá, thái quá hay bất cập. Cách đứng ở mức thành.");
+    return { label, reasons };
+  }
+
+  function pickUseful(w, cach) {
     const dm = w.dm;
     let key = "chinhAn";
     let why = "";
-    if (w.weak) {
+    if (cach && cach.kind === "ngoai") {
+      if (w.tai > 1.2 && w.ty > 1 && w.strong) {
+        key = "chinhQuan";
+        why = "Ngoại cách, tài nhiều mà tỷ kiếp cũng nhiều. Sách lấy quan sát làm dụng thần.";
+      } else if (w.quan > 1.2 && w.weak) {
+        key = "chinhAn";
+        why = "Ngoại cách, quan sát quá mạnh, thân nhược. Sách lấy ấn làm dụng thần.";
+      } else if (w.thuc > 1.2 && w.quan > 0.6 && w.weak) {
+        key = "chinhAn";
+        why = "Ngoại cách, thực thương và quan sát cùng nhiều, thân nhược. Sách lấy ấn.";
+      } else if (w.an > 1.2 && w.strong) {
+        key = "chinhTai";
+        why = "Ngoại cách, ấn nhiều, nhật nguyên quá vượng. Sách lấy tài làm dụng thần.";
+      } else if (w.ty > 1 && w.strong) {
+        key = w.quan > 0.35 ? "chinhQuan" : "thuc";
+        why = key === "chinhQuan"
+          ? "Ngoại cách, tỷ kiếp nhiều. Có quan sát thì lấy quan sát chế thân."
+          : "Ngoại cách, tỷ kiếp nhiều mà quan sát không đáng kể. Lấy thực thương tiết thân.";
+      }
+    }
+    if (!why && w.weak) {
       if (w.quan >= w.tai && w.quan >= w.thuc && w.quan > 0.8) {
         key = w.an > 0.4 ? "chinhAn" : "bi";
         why = key === "chinhAn"
@@ -170,9 +299,9 @@
         why = "Thực thương tiết thân quá mức. Lấy ấn làm dụng thần để chế thực thương và nuôi nhật chủ.";
       } else {
         key = "chinhAn";
-        why = "Thân yếu, cần được sinh. Lấy ấn làm dụng thần; tỷ kiếp là hỉ thần phụ lực.";
+        why = "Thân nhược, không có một thần hao nào lấn hẳn. Sách lấy ấn để sinh thân.";
       }
-    } else if (w.strong) {
+    } else if (!why && w.strong) {
       if (w.an >= w.ty && w.an > 1.2) {
         key = "chinhTai";
         why = "Thân vượng lại thêm ấn. Lấy tài làm dụng thần để hao ấn, kéo cục về quân bình.";
@@ -187,7 +316,7 @@
           ? "Thân thiên vượng. Lấy thực thần để tiết khí, giữ cho cục không thái quá."
           : "Thân thiên vượng. Lấy chính quan để chế, thân có chỗ dùng thì mới thành việc.";
       }
-    } else {
+    } else if (!why) {
       key = w.pressure > w.support ? "chinhAn" : "thuc";
       why = key === "chinhAn"
         ? "Cục gần trung hòa nhưng hơi hụt sức. Giữ ấn làm dụng thần để thân không bị hao."
@@ -420,7 +549,9 @@
     }
     const w = weigh(chart);
     w.daySi = chart.dayMaster.stemIdx;
-    const use = pickUseful(w);
+    const cach = detectCach(chart);
+    const health = cachHealth(cach, w, chart);
+    const use = pickUseful(w, cach);
     const day = chart.dayMaster;
     const rootText = w.roots >= 2
       ? `có căn ở ${w.roots} chi`
@@ -497,7 +628,7 @@
       <article class="bt-luan" aria-label="Luận giải Bát tự">
         <header class="bt-luan-head">
           <h3>Luận giải Bát tự</h3>
-          <p>Theo Tử Bình · dụng thần lấy sự cân bằng của nhật chủ. Đây là hướng đọc lá, không phải lời khẳng định từng việc.</p>
+          <p>Theo chương 9 và 10, Tử Bình của Trúc Lâm Tử: định cách cục trước, xét thành hay phá, rồi mới chọn dụng thần theo thân vượng hoặc thân nhược. Đây là hướng đọc lá, không phải lời khẳng định từng việc.</p>
         </header>
         <section>
           <h4>Nhật chủ</h4>
@@ -507,6 +638,11 @@
             : w.roots === 1
               ? "Chỉ một căn. Sức có chỗ tựa nhưng không dư. Vận phá đúng chi có căn thì lá yếu đi rõ."
               : "Không thấy căn. Sức chủ yếu nhờ thiên can phù lên, gặp vận khắc can ấy thì dễ hụt."}</p>
+        </section>
+        <section>
+          <h4>Cách cục</h4>
+          <p><strong>${esc(cach.name)}</strong>. ${esc(cach.via)}</p>
+          <p>Sách xét cách này là <strong>${esc(health.label)}</strong>. ${health.reasons.map((r) => esc(r)).join(" ")}</p>
         </section>
         <section>
           <h4>Dụng thần</h4>
