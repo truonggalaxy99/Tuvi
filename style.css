@@ -1510,6 +1510,41 @@ body.is-chart {
   outline-offset: 2px;
 }
 
+.app-tool-btn--soon {
+  cursor: default;
+}
+
+.app-tool-btn--soon:hover,
+.app-tool-btn--soon:disabled {
+  transform: none;
+  filter: none;
+  background: rgba(255, 248, 230, 0.1);
+  border-color: rgba(255, 232, 190, 0.28);
+  color: #fff6e6;
+  opacity: 1;
+}
+
+.app-tool-soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 220, 160, 0.5);
+  background: rgba(255, 246, 230, 0.16);
+  color: #ffe7b8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+@media (max-width: 820px) {
+  .app-tool-btn--soon {
+    display: none !important;
+  }
+}
+
 
 /* Overlay lịch vạn niên trên lá số */
 .van-nien-modal[hidden] {
