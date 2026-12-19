@@ -2947,6 +2947,42 @@
   }
 
 
+  let curtainHandoff = false;
+  let openingChart = false;
+
+
+  function sceneCurtain() {
+    let el =
+      document.getElementById(
+        "sceneCurtain"
+      );
+
+    if (el) {
+      return el;
+    }
+
+    el =
+      document.createElement(
+        "div"
+      );
+
+    el.id = "sceneCurtain";
+    el.className = "scene-curtain";
+    el.setAttribute(
+      "aria-hidden",
+      "true"
+    );
+    el.innerHTML =
+      '<div class="scene-curtain-card">' +
+      '<img src="assets/ngoc-ty.png" alt="" width="72" height="72">' +
+      "<p>Đang lập lá số</p>" +
+      "</div>";
+
+    document.body.appendChild(el);
+    return el;
+  }
+
+
   function showChartView() {
     if (
       document.body.classList.contains(
@@ -2962,11 +2998,147 @@
       return Promise.resolve();
     }
 
+    if (curtainHandoff) {
+      curtainHandoff = false;
+      applyChartView();
+      const chart =
+        document.getElementById(
+          "chartView"
+        );
+      chart?.classList.add(
+        "is-arriving"
+      );
+      afterScenePaint(
+        notifyChartShown
+      );
+      window.setTimeout(
+        () => {
+          chart?.classList.remove(
+            "is-arriving"
+          );
+        },
+        680
+      );
+      return Promise.resolve();
+    }
+
     return runSceneTransition(
       applyChartView
     ).then(() => {
       afterScenePaint(notifyChartShown);
     });
+  }
+
+
+  function openChartFromGate() {
+    if (openingChart) {
+      return Promise.resolve(false);
+    }
+
+    if (
+      prefersReducedMotion()
+    ) {
+      return buildChartFromBirthForm(
+        {
+          openChart: true
+        }
+      );
+    }
+
+    if (
+      !buildChartFromBirthForm(
+        {
+          openChart: false,
+          validateOnly: true
+        }
+      )
+    ) {
+      return false;
+    }
+
+    const curtain =
+      sceneCurtain();
+    const gate =
+      document.getElementById(
+        "gateView"
+      );
+    const button =
+      document.getElementById(
+        "buildBirthChart"
+      );
+
+    curtain.classList.remove(
+      "is-off"
+    );
+    curtain.classList.add(
+      "is-on"
+    );
+    gate?.classList.add(
+      "is-leaving"
+    );
+    if (button) {
+      button.disabled = true;
+    }
+    openingChart = true;
+
+    return new Promise(
+      resolve => {
+        window.setTimeout(
+          () => {
+            const ok =
+              buildChartFromBirthForm(
+                {
+                  openChart: false
+                }
+              );
+
+            if (!ok) {
+              gate?.classList.remove(
+                "is-leaving"
+              );
+              curtain.classList.remove(
+                "is-on"
+              );
+              if (button) {
+                button.disabled = false;
+              }
+              openingChart = false;
+              resolve(false);
+              return;
+            }
+
+            curtainHandoff = true;
+
+            showChartView()
+              .then(() => {
+                gate?.classList.remove(
+                  "is-leaving"
+                );
+                curtain.classList.remove(
+                  "is-on"
+                );
+                curtain.classList.add(
+                  "is-off"
+                );
+                window.setTimeout(
+                  () => {
+                    curtain.classList.remove(
+                      "is-off"
+                    );
+                    if (button) {
+                      button.disabled = false;
+                    }
+                    openingChart = false;
+                    resolve(true);
+                  },
+                  640
+                );
+              });
+          },
+          180
+        );
+      }
+    );
   }
 
 
@@ -2980,6 +3152,8 @@
 
     const openChart =
       options.openChart === true;
+    const validateOnly =
+      options.validateOnly === true;
 
 
     const {
@@ -3162,6 +3336,11 @@
     }
 
 
+    if (validateOnly) {
+      return true;
+    }
+
+
     const state =
       applyBirthData(
         lunar,
@@ -3275,7 +3454,8 @@
 
 
   function flushAutoBuild(
-    openChart = true
+    openChart = true,
+    animate = false
   ) {
 
     clearTimeout(
@@ -3286,6 +3466,14 @@
     autoBuildTimer =
       null;
 
+
+    if (
+      animate &&
+      openChart &&
+      !isChartViewActive()
+    ) {
+      return openChartFromGate();
+    }
 
     return buildChartFromBirthForm(
       {
@@ -3443,6 +3631,7 @@
         "click",
         () =>
           flushAutoBuild(
+            true,
             true
           )
       );
@@ -3610,6 +3799,7 @@
           event.preventDefault();
 
           flushAutoBuild(
+            true,
             true
           );
 
