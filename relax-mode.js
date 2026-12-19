@@ -23,7 +23,6 @@
   let drops = [];
   let clouds = [];
   let flash = 0;
-  let nextFlash = 0;
 
   function readSaved() {
     try {
@@ -73,7 +72,6 @@
         alpha: rand(0.08, 0.2)
       });
     }
-    nextFlash = performance.now() + rand(7000, 14000);
   }
 
   function spawnDrop(w, h, anywhere) {
@@ -112,31 +110,38 @@
     resize();
   }
 
+  let skyKey = "";
+  let skyGrad = null;
+
   function resize() {
     if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = Math.max(1, window.innerWidth);
+    canvas.height = Math.max(1, window.innerHeight);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    skyKey = "";
     makeField();
   }
 
   function sky(w, h) {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    if (scene === "tuyet") {
-      g.addColorStop(0, "#243044");
-      g.addColorStop(0.45, "#3d4c5c");
-      g.addColorStop(1, "#6d7c86");
-    } else if (scene === "gio") {
-      g.addColorStop(0, "#141820");
-      g.addColorStop(0.4, "#2a313c");
-      g.addColorStop(1, "#4a4338");
-    } else {
-      g.addColorStop(0, "#12161c");
-      g.addColorStop(0.42, "#1c2833");
-      g.addColorStop(1, "#24343a");
+    const key = scene + ":" + w + "x" + h;
+    if (key !== skyKey) {
+      skyKey = key;
+      skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (scene === "tuyet") {
+        skyGrad.addColorStop(0, "#243044");
+        skyGrad.addColorStop(0.45, "#3d4c5c");
+        skyGrad.addColorStop(1, "#6d7c86");
+      } else if (scene === "gio") {
+        skyGrad.addColorStop(0, "#141820");
+        skyGrad.addColorStop(0.4, "#2a313c");
+        skyGrad.addColorStop(1, "#4a4338");
+      } else {
+        skyGrad.addColorStop(0, "#12161c");
+        skyGrad.addColorStop(0.42, "#1c2833");
+        skyGrad.addColorStop(1, "#24343a");
+      }
     }
-    ctx.fillStyle = g;
+    ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, w, h);
   }
 
@@ -152,8 +157,18 @@
   }
 
   function drawDrops(w, h, dt, now) {
-    drops.forEach((drop) => {
-      if (scene === "tuyet") {
+    const snow = scene === "tuyet";
+    if (snow) ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    else {
+      ctx.strokeStyle = scene === "gio"
+        ? "rgba(226, 222, 210, 0.4)"
+        : "rgba(210, 226, 232, 0.72)";
+      ctx.lineWidth = scene === "gio" ? 1.6 : 1.15;
+    }
+    ctx.beginPath();
+    for (let i = 0; i < drops.length; i += 1) {
+      const drop = drops[i];
+      if (snow) {
         drop.y += drop.vy * dt;
         drop.x += Math.sin(now / 700 + drop.phase) * drop.drift * dt;
         if (drop.y > h + 8) {
@@ -163,11 +178,9 @@
           drop.r = next.r;
           drop.vy = next.vy;
         }
-        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
-        ctx.beginPath();
+        ctx.moveTo(drop.x + drop.r, drop.y);
         ctx.arc(drop.x, drop.y, drop.r, 0, Math.PI * 2);
-        ctx.fill();
-        return;
+        continue;
       }
       drop.x += drop.vx * dt;
       drop.y += drop.vy * dt;
@@ -179,37 +192,26 @@
         drop.vx = next.vx;
         drop.vy = next.vy;
       }
-      ctx.strokeStyle = scene === "gio"
-        ? "rgba(226, 222, 210, 0.4)"
-        : "rgba(210, 226, 232, 0.72)";
-      ctx.lineWidth = scene === "gio" ? 1.6 : 1.15;
-      ctx.beginPath();
       ctx.moveTo(drop.x, drop.y);
-      if (scene === "gio") {
-        ctx.lineTo(drop.x + drop.len * 1.6, drop.y + drop.len * 0.22);
-      } else {
-        ctx.lineTo(drop.x + drop.len * 0.22, drop.y + drop.len);
-      }
-      ctx.stroke();
-    });
+      if (scene === "gio") ctx.lineTo(drop.x + drop.len * 1.6, drop.y + drop.len * 0.22);
+      else ctx.lineTo(drop.x + drop.len * 0.22, drop.y + drop.len);
+    }
+    if (snow) ctx.fill();
+    else ctx.stroke();
   }
 
-  function drawFlash(w, h, now) {
-    if (scene !== "mua") return;
-    if (flash <= 0 && now > nextFlash) {
-      flash = 1;
-      nextFlash = now + rand(9000, 16000);
-    }
+  function drawFlash(w, h) {
     if (flash <= 0) return;
     flash = Math.max(0, flash - 0.04);
     const glow = ctx.createRadialGradient(w * 0.72, h * 0.08, 10, w * 0.7, h * 0.2, w * 0.55);
-    glow.addColorStop(0, `rgba(226, 234, 242, ${0.22 * flash})`);
+    glow.addColorStop(0, "rgba(226, 234, 242, " + (0.22 * flash) + ")");
     glow.addColorStop(1, "rgba(226, 234, 242, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
   }
 
   let last = 0;
+  let layoutWait = 0;
   function frame(now) {
     raf = window.requestAnimationFrame(frame);
     if (!ctx) return;
@@ -217,11 +219,17 @@
     last = now;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    if (on && desktop() && !laidOut && chartReady()) enterLayout();
+    if (on && !laidOut) {
+      layoutWait += dt;
+      if (layoutWait > 0.4) {
+        layoutWait = 0;
+        if (desktop() && chartReady()) enterLayout();
+      }
+    }
     sky(w, h);
     drawClouds(w, dt);
     drawDrops(w, h, dt, now);
-    drawFlash(w, h, now);
+    drawFlash(w, h);
     if (reduceMotion.matches) {
       window.cancelAnimationFrame(raf);
       raf = 0;
@@ -345,10 +353,13 @@
       chart.style.boxShadow = "0 14px 32px rgba(90, 70, 30, 0.14)";
       if (stage) stage.style.height = home.height + "px";
       const done = (event) => {
-        if (event.propertyName !== "transform" || token !== layoutToken) return;
+        if (event && event.propertyName !== "transform") return;
+        if (token !== layoutToken) return;
+        window.clearTimeout(fallback);
         clearChartInline(chart, stage);
         chart.removeEventListener("transitionend", done);
       };
+      const fallback = window.setTimeout(done, reduceMotion.matches ? 50 : 1100);
       chart.addEventListener("transitionend", done);
     });
   }
@@ -374,7 +385,9 @@
     return audio.ctx;
   }
 
+  let noise = null;
   function noiseBuffer() {
+    if (noise && noise.sampleRate === audio.ctx.sampleRate) return noise;
     const rate = audio.ctx.sampleRate;
     const buffer = audio.ctx.createBuffer(1, rate * 2, rate);
     const data = buffer.getChannelData(0);
@@ -384,6 +397,7 @@
       brown = (brown + 0.02 * white) / 1.02;
       data[i] = brown * 3.2;
     }
+    noise = buffer;
     return buffer;
   }
 
@@ -442,10 +456,20 @@
     gain.connect(audio.master);
     osc.connect(rumble);
     rumble.connect(audio.master);
+    const release = (node, extra) => {
+      node.onended = () => {
+        try { node.disconnect(); } catch (err) { /* already gone */ }
+        extra.forEach((item) => {
+          try { item.disconnect(); } catch (err) { /* already gone */ }
+        });
+      };
+    };
     src.start(t);
     src.stop(t + 2.4);
     osc.start(t);
     osc.stop(t + 1.8);
+    release(src, [filter, gain]);
+    release(osc, [rumble]);
     flash = 1;
   }
 
@@ -491,6 +515,7 @@
     window.setTimeout(() => {
       if (gen !== audio.gen) return;
       stopBeds();
+      if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend();
     }, 800);
   }
 
@@ -715,7 +740,6 @@
     if (!SCENES.includes(next)) return;
     scene = next;
     save();
-    if (on && desktop()) makeField();
     paintUi();
   }
 
@@ -767,8 +791,11 @@
     paintUi();
   });
 
+  let resizeTimer = 0;
   window.addEventListener("resize", () => {
-    if (on && desktop() && canvas) resize();
+    if (!on || !desktop() || !canvas) return;
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(resize, 150);
   });
 
   document.addEventListener("visibilitychange", () => {
