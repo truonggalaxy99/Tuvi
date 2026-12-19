@@ -669,6 +669,38 @@
       size: "≈ 37 MB",
       file: "thu-vien/tu-vi-lap-thanh-phu-doan-npa1953.pdf",
       note: "Lập thành & phê đoán hạn"
+    },
+    {
+      id: "tb1a",
+      title: "Tử Bình — Quyển 1A",
+      author: "Trúc Lâm Tử",
+      size: "≈ 1,3 MB",
+      file: "thu-vien/tu-binh-quyen-1a-truc-lam-tu.pdf",
+      note: "Nền tảng tứ trụ: cách cục và dụng thần"
+    },
+    {
+      id: "tb1b",
+      title: "Tử Bình — Quyển 1B",
+      author: "Trúc Lâm Tử",
+      size: "≈ 1,6 MB",
+      file: "thu-vien/tu-binh-quyen-1b-truc-lam-tu.pdf",
+      note: "Vận trình: đại vận, lưu niên, tiểu vận"
+    },
+    {
+      id: "tb2a",
+      title: "Tử Bình — Quyển 2A",
+      author: "Trúc Lâm Tử",
+      size: "≈ 1,2 MB",
+      file: "thu-vien/tu-binh-quyen-2a-truc-lam-tu.pdf",
+      note: "Đoán mệnh theo từng lãnh vực, mở đầu cát thần"
+    },
+    {
+      id: "tb2b",
+      title: "Tử Bình — Quyển 2B",
+      author: "Trúc Lâm Tử",
+      size: "≈ 1,8 MB",
+      file: "thu-vien/tu-binh-quyen-2b-truc-lam-tu.pdf",
+      note: "Quan vận, sự nghiệp và các lãnh vực tiếp theo"
     }
   ];
 
@@ -775,7 +807,7 @@
 
     const body = openModal(
       "Thư viện",
-      `<p class="tv-intro">Bốn tài liệu tham khảo cổ học. Sách lớn (~30MB) sẽ hiện thanh tải — tránh mở tab trắng xoay lâu.</p>
+      `<p class="tv-intro">Tài liệu tham khảo cổ học: Tử Vi, Kinh Dịch và Tử Bình. Sách lớn (~30MB) sẽ hiện thanh tải — tránh mở tab trắng xoay lâu.</p>
        <div class="tv-list" role="list">${cards}</div>
        <p class="tv-disclaimer">Giữ nguyên bản quyền nguồn; chỉ dùng để học và tham khảo.</p>`
     );
