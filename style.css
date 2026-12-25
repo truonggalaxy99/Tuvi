@@ -1553,7 +1553,12 @@ body.is-chart {
   padding: 0 14px;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.app-tool-bar-inner::-webkit-scrollbar {
+  display: none;
+  height: 0;
 }
 
 .app-tool-btn {
@@ -1655,10 +1660,42 @@ body.is-chart {
 
 @media (min-width: 821px) {
   .app-tool-bar-inner {
+    max-width: none;
     padding-left: 16px;
     padding-right: 176px;
+    gap: 6px;
   }
 
+  .app-tool-btn--soon {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-tool-btn--soon {
+    display: inline-flex !important;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1040px) {
+  .app-tool-bar-inner {
+    gap: 2px;
+    padding-left: 8px;
+    padding-right: 164px;
+  }
+
+  .app-tool-btn {
+    padding: 0 8px;
+    gap: 5px;
+  }
+
+  .app-tool-label {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (min-width: 821px) {
   .relax-switch {
     display: flex;
     position: absolute;
