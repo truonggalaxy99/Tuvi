@@ -1,15 +1,35 @@
-/* Xin xăm Quan Âm — 32 quẻ, mỗi số một bài cố định. */
+/* Xin xăm Quan Âm — 32 quẻ. Dữ liệu chỉ tải khi mở ống. */
 (function () {
-  const RANKS = {
-    tt: "Thượng thượng",
-    t: "Thượng",
-    tb: "Trung bình",
-    h: "Hạ",
-    hh: "Hạ hạ"
-  };
+  const DATA_SRC =
+    (document.currentScript && document.currentScript.dataset.xamSrc) ||
+    "knowledge/quan-am-xam.js";
+
+  const ui = {};
+  const cards = new Map();
+  let dataPromise = null;
+  let listening = false;
+  let busy = false;
+  let motion = null;
 
   function lots() {
     return window.QuanAmXam && window.QuanAmXam.lots;
+  }
+
+  function ensureData() {
+    if (lots()) return Promise.resolve(lots());
+    if (!dataPromise) {
+      dataPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = DATA_SRC;
+        s.onload = () => (lots() ? resolve(lots()) : reject(new Error("xam")));
+        s.onerror = () => {
+          dataPromise = null;
+          reject(new Error("xam"));
+        };
+        document.head.appendChild(s);
+      });
+    }
+    return dataPromise;
   }
 
   function esc(s) {
@@ -21,22 +41,13 @@
   }
 
   function reduceMotion() {
+    if (motion !== null) return motion;
     try {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch (err) {
-      return false;
+      motion = false;
     }
-  }
-
-  function count() {
-    const list = lots();
-    return list && list.length ? list.length : 32;
-  }
-
-  function roll() {
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    return (buf[0] % count()) + 1;
+    return motion;
   }
 
   function ensure() {
@@ -66,7 +77,10 @@
     if (!modal || modal.hidden) return;
     modal.classList.remove("is-visible");
     document.body.classList.remove("is-xam-modal");
-    document.removeEventListener("keydown", onKey);
+    if (listening) {
+      document.removeEventListener("keydown", onKey);
+      listening = false;
+    }
     window.setTimeout(() => {
       modal.hidden = true;
       modal.setAttribute("aria-hidden", "true");
@@ -107,65 +121,78 @@
     );
   }
 
-  function cardHtml(lot, viec) {
-    const rank = lot.grade || RANKS[lot.r] || "Trung bình";
-    const block = (cls, arr) =>
-      '<div class="' + cls + '">' +
-      (arr || []).map((line) => "<p>" + esc(line) + "</p>").join("") +
-      "</div>";
-    const ask = viec
-      ? '<p class="xam-ask">Việc hỏi: ' + esc(viec) + "</p>"
-      : "";
-    const giai = (lot.giai || [lot.gloss])
-      .map((p) => "<p>" + esc(p) + "</p>")
-      .join("");
-    return (
+  function block(cls, arr) {
+    let html = '<div class="' + cls + '">';
+    for (let i = 0; i < arr.length; i++) html += "<p>" + esc(arr[i]) + "</p>";
+    return html + "</div>";
+  }
+
+  function cardParts(lot) {
+    let parts = cards.get(lot.n);
+    if (parts) return parts;
+    const giai = lot.giai || [];
+    let tail = '<section class="xam-part"><h4>Giải nghĩa</h4>';
+    for (let i = 0; i < giai.length; i++) tail += "<p>" + esc(giai[i]) + "</p>";
+    tail += "</section>";
+    parts = [
       '<p class="xam-no">Xăm số ' + lot.n + "</p>" +
-      '<p class="xam-rank xam-rank--' + esc(lot.r) + '">' + esc(rank) + "</p>" +
-      "<h3>" + esc(lot.title) + "</h3>" +
-      '<section class="xam-part"><h4>Thơ</h4>' +
-      block("xam-han", lot.han) +
-      block("xam-am", lot.am) +
-      "</section>" +
-      '<section class="xam-part"><h4>Dịch thơ</h4>' +
-      block("xam-verse", lot.verse) +
-      "</section>" +
-      ask +
-      '<section class="xam-part"><h4>Giải nghĩa</h4>' + giai + "</section>"
-    );
+        '<p class="xam-rank xam-rank--' + esc(lot.r) + '">' + esc(lot.grade || "Trung bình") + "</p>" +
+        "<h3>" + esc(lot.title) + "</h3>" +
+        '<section class="xam-part"><h4>Thơ</h4>' +
+        block("xam-han", lot.han) +
+        block("xam-am", lot.am) +
+        "</section>" +
+        '<section class="xam-part"><h4>Dịch thơ</h4>' +
+        block("xam-verse", lot.verse) +
+        "</section>",
+      tail
+    ];
+    cards.set(lot.n, parts);
+    return parts;
   }
 
   function showLot(n) {
     const list = lots();
     const lot = list && list[n - 1];
-    const card = document.getElementById("xamCard");
+    const card = ui.card;
     if (!lot || !card) return;
-    const viec = String(document.getElementById("xamViec")?.value || "").trim();
+    const viec = String(ui.viec?.value || "").trim();
+    const parts = cardParts(lot);
+    const ask = viec ? '<p class="xam-ask">Việc hỏi: ' + esc(viec) + "</p>" : "";
     card.hidden = false;
-    card.innerHTML = cardHtml(lot, viec);
+    card.innerHTML = parts[0] + ask + parts[1];
     card.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
   }
 
-  let busy = false;
-
   function shake() {
     if (busy) return;
-    const list = lots();
-    if (!list || !list.length) return;
     busy = true;
-    const btn = document.getElementById("xamShake");
-    const cup = document.getElementById("xamCup");
-    if (btn) btn.disabled = true;
+    if (ui.shake) ui.shake.disabled = true;
+    const cup = ui.cup;
     cup?.classList.remove("is-shake");
     void cup?.offsetWidth;
     cup?.classList.add("is-shake");
-    const n = roll();
-    window.setTimeout(() => {
-      cup?.classList.remove("is-shake");
-      showLot(n);
-      if (btn) btn.disabled = false;
-      busy = false;
-    }, reduceMotion() ? 0 : 1400);
+    const wait = reduceMotion() ? 0 : 1400;
+    ensureData().then(
+      (list) => {
+        const n = list && list.length ? (crypto.getRandomValues(new Uint32Array(1))[0] % list.length) + 1 : 0;
+        window.setTimeout(() => {
+          cup?.classList.remove("is-shake");
+          if (n) showLot(n);
+          if (ui.shake) ui.shake.disabled = false;
+          busy = false;
+        }, wait);
+      },
+      () => {
+        cup?.classList.remove("is-shake");
+        if (ui.card) {
+          ui.card.hidden = false;
+          ui.card.innerHTML = '<p class="xam-gloss">Chưa tải được bộ quẻ. Thử lại.</p>';
+        }
+        if (ui.shake) ui.shake.disabled = false;
+        busy = false;
+      }
+    );
   }
 
   function open() {
@@ -174,26 +201,40 @@
     if (body && !body.dataset.ready) {
       body.innerHTML = shell();
       body.dataset.ready = "1";
-      body.querySelector("#xamShake")?.addEventListener("click", shake);
-      body.querySelector("#xamLookup")?.addEventListener("submit", (e) => {
+      ui.viec = document.getElementById("xamViec");
+      ui.card = document.getElementById("xamCard");
+      ui.shake = document.getElementById("xamShake");
+      ui.cup = document.getElementById("xamCup");
+      ui.so = document.getElementById("xamSo");
+      ui.shake?.addEventListener("click", shake);
+      document.getElementById("xamLookup")?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const n = Number(document.getElementById("xamSo")?.value);
-        const max = count();
-        if (!Number.isInteger(n) || n < 1 || n > max) {
-          const card = document.getElementById("xamCard");
-          if (card) {
-            card.hidden = false;
-            card.innerHTML = '<p class="xam-gloss">Nhập số xăm từ 1 đến ' + max + '.</p>';
+        const n = Number(ui.so?.value);
+        ensureData().then(
+          (list) => {
+            const max = list.length;
+            if (!Number.isInteger(n) || n < 1 || n > max) {
+              ui.card.hidden = false;
+              ui.card.innerHTML = '<p class="xam-gloss">Nhập số xăm từ 1 đến ' + max + '.</p>';
+              return;
+            }
+            showLot(n);
+          },
+          () => {
+            ui.card.hidden = false;
+            ui.card.innerHTML = '<p class="xam-gloss">Chưa tải được bộ quẻ. Thử lại.</p>';
           }
-          return;
-        }
-        showLot(n);
+        );
       });
     }
     document.body.classList.add("is-xam-modal");
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
-    document.addEventListener("keydown", onKey);
+    if (!listening) {
+      document.addEventListener("keydown", onKey);
+      listening = true;
+    }
+    ensureData();
     requestAnimationFrame(() => modal.classList.add("is-visible"));
   }
 

@@ -10,8 +10,7 @@
       han: han,
       am: am,
       verse: verse,
-      giai: giai,
-      gloss: giai.join(" ")
+      giai: giai
     };
   }
 
