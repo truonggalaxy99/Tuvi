@@ -9498,6 +9498,28 @@ body.is-xam-modal {
   line-height: 1.5;
 }
 
+.xam-read {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xam-part h4 {
+  margin: 0 0 3px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a652e;
+}
+
+.xam-part p {
+  margin: 0;
+  line-height: 1.6;
+  color: #2a241c;
+}
+
 .xam-note {
   margin-top: 12px;
 }

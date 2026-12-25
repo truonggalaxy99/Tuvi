@@ -113,13 +113,18 @@
     const ask = viec
       ? '<p class="xam-ask">Việc hỏi: ' + esc(viec) + "</p>"
       : "";
+    const parts = (lot.parts || [{ h: "Ý quẻ", t: lot.gloss }])
+      .map((part) => (
+        '<section class="xam-part"><h4>' + esc(part.h) + "</h4><p>" + esc(part.t) + "</p></section>"
+      ))
+      .join("");
     return (
       '<p class="xam-no">Xăm số ' + lot.n + "</p>" +
       '<p class="xam-rank xam-rank--' + esc(lot.r) + '">' + esc(rank) + "</p>" +
       "<h3>" + esc(lot.title) + "</h3>" +
       '<div class="xam-verse">' + lines + "</div>" +
       ask +
-      '<p class="xam-gloss">' + esc(lot.gloss) + "</p>"
+      '<div class="xam-read">' + parts + "</div>"
     );
   }
 
