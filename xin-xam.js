@@ -103,28 +103,35 @@
       '<button type="submit" class="cd-btn">Xem</button>' +
       "</form>" +
       '<div id="xamCard" class="xam-card" hidden></div>' +
-      '<p class="xam-note">Tên và bậc theo lệ 32 quẻ Quan Âm. Thơ và lời bàn là bài đọc của trang, để tham khảo.</p>'
+      '<p class="xam-note">Thơ chữ Hán theo lệ 32 quẻ Quan Âm. Phía dưới là bài dịch và lời giải để tham khảo.</p>'
     );
   }
 
   function cardHtml(lot, viec) {
     const rank = lot.grade || RANKS[lot.r] || "Trung bình";
-    const lines = lot.verse.map((line) => "<p>" + esc(line) + "</p>").join("");
+    const block = (cls, arr) =>
+      '<div class="' + cls + '">' +
+      (arr || []).map((line) => "<p>" + esc(line) + "</p>").join("") +
+      "</div>";
     const ask = viec
       ? '<p class="xam-ask">Việc hỏi: ' + esc(viec) + "</p>"
       : "";
-    const parts = (lot.parts || [{ h: "Ý quẻ", t: lot.gloss }])
-      .map((part) => (
-        '<section class="xam-part"><h4>' + esc(part.h) + "</h4><p>" + esc(part.t) + "</p></section>"
-      ))
+    const giai = (lot.giai || [lot.gloss])
+      .map((p) => "<p>" + esc(p) + "</p>")
       .join("");
     return (
       '<p class="xam-no">Xăm số ' + lot.n + "</p>" +
       '<p class="xam-rank xam-rank--' + esc(lot.r) + '">' + esc(rank) + "</p>" +
       "<h3>" + esc(lot.title) + "</h3>" +
-      '<div class="xam-verse">' + lines + "</div>" +
+      '<section class="xam-part"><h4>Thơ</h4>' +
+      block("xam-han", lot.han) +
+      block("xam-am", lot.am) +
+      "</section>" +
+      '<section class="xam-part"><h4>Dịch thơ</h4>' +
+      block("xam-verse", lot.verse) +
+      "</section>" +
       ask +
-      '<div class="xam-read">' + parts + "</div>"
+      '<section class="xam-part"><h4>Giải nghĩa</h4>' + giai + "</section>"
     );
   }
 
