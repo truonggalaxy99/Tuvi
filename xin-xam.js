@@ -4,6 +4,16 @@
     (document.currentScript && document.currentScript.dataset.xamSrc) ||
     "knowledge/quan-am-xam.js";
 
+  const COIN = {
+    DDDDD: 1, DAAAA: 2, ADAAA: 3, AADAA: 4, AAADA: 5, AAAAD: 6,
+    DDAAA: 7, DADAA: 8, DAAAD: 9, DAADA: 10, ADDAD: 11, ADADA: 12,
+    ADAAD: 13, AADDA: 14, AADAD: 15, AAADD: 16, DDDAA: 17, DDADA: 18,
+    DDAAD: 19, DADDA: 20, DAADD: 21, DADAD: 22, ADDDA: 23, ADDAA: 24,
+    ADADD: 25, AADDD: 26, ADDDD: 27, DDDAD: 28, DDADD: 29, DDDDA: 30,
+    DADDD: 31, AAAAA: 32
+  };
+  const faces = [true, true, true, true, true];
+
   const ui = {};
   const cards = new Map();
   let dataPromise = null;
@@ -93,7 +103,7 @@
 
   function shell() {
     return (
-      '<p class="xam-lead">Nghĩ một việc, rồi lắc. Ống có 32 quẻ, số nào ra đúng quẻ ấy.</p>' +
+      '<p class="xam-lead">Nghĩ một việc, rồi gieo 5 đồng. Mặt chữ là dương, mặt trơn là âm. Đọc từ trái sang phải.</p>' +
       '<label class="xam-label" for="xamViec">Việc muốn hỏi</label>' +
       '<textarea id="xamViec" class="xam-viec" rows="2" maxlength="160" placeholder="Ví dụ: công việc năm nay, một mối làm ăn, chuyện nhà…"></textarea>' +
       '<div class="xam-stage" aria-hidden="true">' +
@@ -108,8 +118,10 @@
       '<ellipse cx="44" cy="52" rx="20" ry="6.4" fill="#9a4630" stroke="#f4e4c4" stroke-width="1.3"/>' +
       '<ellipse cx="44" cy="51.2" rx="11.5" ry="3" fill="#542014"/>' +
       "</svg></div></div>" +
+      '<div class="xam-coins" id="xamCoins" role="group" aria-label="Năm đồng xu"></div>' +
       '<div class="xam-actions">' +
-      '<button type="button" class="cd-btn cd-btn--primary" id="xamShake">Lắc ống xăm</button>' +
+      '<button type="button" class="cd-btn cd-btn--primary" id="xamShake">Gieo 5 đồng</button>' +
+      '<button type="button" class="cd-btn" id="xamRead">Xem thế này</button>' +
       "</div>" +
       '<form class="xam-lookup" id="xamLookup">' +
       '<label for="xamSo">Đã có số</label>' +
@@ -151,47 +163,119 @@
     return parts;
   }
 
-  function showLot(n) {
+  function pattern() {
+    let s = "";
+    for (let i = 0; i < 5; i++) s += faces[i] ? "D" : "A";
+    return s;
+  }
+
+  function paintCoins() {
+    const root = ui.coins;
+    if (!root) return;
+    const buttons = root.children;
+    for (let i = 0; i < 5; i++) {
+      const btn = buttons[i];
+      const chu = faces[i];
+      btn.classList.toggle("is-chu", chu);
+      btn.classList.toggle("is-tron", !chu);
+      btn.setAttribute("aria-pressed", chu ? "true" : "false");
+      btn.setAttribute("aria-label", "Đồng " + (i + 1) + (chu ? ", mặt chữ" : ", mặt trơn"));
+      btn.querySelector("span").textContent = chu ? "Chữ" : "Trơn";
+    }
+  }
+
+  function buildCoins() {
+    const root = ui.coins;
+    root.innerHTML = "";
+    for (let i = 0; i < 5; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "xam-coin";
+      btn.innerHTML = "<span></span>";
+      btn.addEventListener("click", () => {
+        faces[i] = !faces[i];
+        paintCoins();
+      });
+      root.appendChild(btn);
+    }
+    paintCoins();
+  }
+
+  function showLot(n, cast) {
     const list = lots();
     const lot = list && list[n - 1];
     const card = ui.card;
     if (!lot || !card) return;
     const viec = String(ui.viec?.value || "").trim();
     const parts = cardParts(lot);
+    const castLine = cast
+      ? '<p class="xam-cast">' + cast.split("").map((s) => (s === "D" ? "Chữ" : "Trơn")).join(" · ") + "</p>"
+      : "";
     const ask = viec ? '<p class="xam-ask">Việc hỏi: ' + esc(viec) + "</p>" : "";
     card.hidden = false;
-    card.innerHTML = parts[0] + ask + parts[1];
+    card.innerHTML = parts[0] + castLine + ask + parts[1];
     card.scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+  }
+
+  function reveal(cast) {
+    const n = COIN[cast];
+    if (!n) return;
+    showLot(n, cast);
+  }
+
+  function failLoad() {
+    ui.cup?.classList.remove("is-shake");
+    ui.coins?.classList.remove("is-toss");
+    if (ui.card) {
+      ui.card.hidden = false;
+      ui.card.innerHTML = '<p class="xam-gloss">Chưa tải được bộ quẻ. Thử lại.</p>';
+    }
+    if (ui.shake) ui.shake.disabled = false;
+    if (ui.read) ui.read.disabled = false;
+    busy = false;
   }
 
   function shake() {
     if (busy) return;
     busy = true;
     if (ui.shake) ui.shake.disabled = true;
+    if (ui.read) ui.read.disabled = true;
     const cup = ui.cup;
     cup?.classList.remove("is-shake");
+    ui.coins?.classList.remove("is-toss");
     void cup?.offsetWidth;
     cup?.classList.add("is-shake");
-    const wait = reduceMotion() ? 0 : 1400;
+    ui.coins?.classList.add("is-toss");
+    const buf = new Uint8Array(1);
+    crypto.getRandomValues(buf);
+    const castBits = buf[0];
+    const wait = reduceMotion() ? 0 : 900;
     ensureData().then(
-      (list) => {
-        const n = list && list.length ? (crypto.getRandomValues(new Uint32Array(1))[0] % list.length) + 1 : 0;
+      () => {
         window.setTimeout(() => {
+          for (let i = 0; i < 5; i++) faces[i] = ((castBits >> i) & 1) === 1;
+          paintCoins();
           cup?.classList.remove("is-shake");
-          if (n) showLot(n);
+          ui.coins?.classList.remove("is-toss");
+          reveal(pattern());
           if (ui.shake) ui.shake.disabled = false;
+          if (ui.read) ui.read.disabled = false;
           busy = false;
         }, wait);
       },
+      failLoad
+    );
+  }
+
+  function readCast() {
+    if (busy) return;
+    busy = true;
+    ensureData().then(
       () => {
-        cup?.classList.remove("is-shake");
-        if (ui.card) {
-          ui.card.hidden = false;
-          ui.card.innerHTML = '<p class="xam-gloss">Chưa tải được bộ quẻ. Thử lại.</p>';
-        }
-        if (ui.shake) ui.shake.disabled = false;
+        reveal(pattern());
         busy = false;
-      }
+      },
+      failLoad
     );
   }
 
@@ -204,9 +288,13 @@
       ui.viec = document.getElementById("xamViec");
       ui.card = document.getElementById("xamCard");
       ui.shake = document.getElementById("xamShake");
+      ui.read = document.getElementById("xamRead");
       ui.cup = document.getElementById("xamCup");
+      ui.coins = document.getElementById("xamCoins");
       ui.so = document.getElementById("xamSo");
+      buildCoins();
       ui.shake?.addEventListener("click", shake);
+      ui.read?.addEventListener("click", readCast);
       document.getElementById("xamLookup")?.addEventListener("submit", (e) => {
         e.preventDefault();
         const n = Number(ui.so?.value);
