@@ -3717,6 +3717,17 @@
           const tool =
             btn.dataset.tool;
 
+          if (tool === "xin-xam") {
+            if (
+              typeof window.XinXam
+                ?.open ===
+              "function"
+            ) {
+              window.XinXam.open();
+            }
+            return;
+          }
+
           if (tool === "van-nien") {
             if (
               typeof window.VanNien

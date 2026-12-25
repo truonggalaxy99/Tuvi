@@ -9326,8 +9326,156 @@ body.is-bat-tu .bt-chart-wrap {
   color: #fff6ea !important;
 }
 
-body.is-co-tool-modal {
+body.is-co-tool-modal,
+body.is-xam-modal {
   overflow: hidden;
+}
+
+.xam-lead,
+.xam-note,
+.xam-gloss,
+.xam-ask,
+.xam-verse p,
+.xam-no,
+.xam-rank {
+  margin: 0;
+}
+
+.xam-lead,
+.xam-note {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #5c5144;
+}
+
+.xam-label,
+.xam-lookup label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7a1f12;
+}
+
+.xam-viec,
+.xam-lookup input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(176, 138, 74, 0.45);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #2a241c;
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 8px 10px;
+}
+
+.xam-stage {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 8px;
+}
+
+.xam-cup {
+  position: relative;
+  width: 74px;
+  height: 92px;
+  border-radius: 0 0 28px 28px;
+  background: linear-gradient(180deg, #8a3a22, #5c2414);
+  box-shadow: inset 0 0 0 2px rgba(255, 220, 170, 0.35);
+  transform-origin: 50% 100%;
+}
+
+.xam-cup span {
+  position: absolute;
+  bottom: 28px;
+  width: 4px;
+  height: 46px;
+  border-radius: 2px;
+  background: #f3e2c4;
+}
+
+.xam-cup span:nth-child(1) { left: 18px; transform: rotate(-8deg); }
+.xam-cup span:nth-child(2) { left: 28px; height: 52px; }
+.xam-cup span:nth-child(3) { left: 36px; height: 48px; transform: rotate(4deg); }
+.xam-cup span:nth-child(4) { left: 44px; transform: rotate(8deg); }
+.xam-cup span:nth-child(5) { left: 52px; height: 44px; }
+
+.xam-cup.is-shake {
+  animation: xam-rattle 0.12s linear 11;
+}
+
+@keyframes xam-rattle {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  50% { transform: rotate(7deg); }
+  75% { transform: rotate(-5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.xam-actions,
+.xam-lookup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.xam-lookup input {
+  width: 88px;
+}
+
+.xam-card {
+  margin-top: 14px;
+  padding: 12px 14px 14px;
+  border: 1px solid rgba(176, 138, 74, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 252, 246, 0.9);
+}
+
+.xam-card h3 {
+  margin: 4px 0 8px;
+  font-family: "Source Serif 4", "Times New Roman", serif;
+  font-size: 1.35rem;
+  color: #7a1f12;
+}
+
+.xam-no {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a652e;
+}
+
+.xam-rank {
+  margin-top: 2px;
+  font-weight: 800;
+}
+
+.xam-rank--tot { color: #7a1f12; }
+.xam-rank--vua { color: #8a652e; }
+.xam-rank--xau { color: #5c5144; }
+
+.xam-verse {
+  margin: 8px 0;
+  padding-left: 10px;
+  border-left: 2px solid rgba(176, 138, 74, 0.45);
+}
+
+.xam-verse p {
+  font-family: "Source Serif 4", "Times New Roman", serif;
+  line-height: 1.55;
+}
+
+.xam-ask,
+.xam-gloss {
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.xam-note {
+  margin-top: 12px;
 }
 
 .kd-intro,
