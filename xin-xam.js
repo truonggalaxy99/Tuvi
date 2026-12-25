@@ -84,8 +84,16 @@
       '<textarea id="xamViec" class="xam-viec" rows="2" maxlength="160" placeholder="Ví dụ: công việc năm nay, một mối làm ăn, chuyện nhà…"></textarea>' +
       '<div class="xam-stage" aria-hidden="true">' +
       '<div class="xam-cup" id="xamCup">' +
-      '<span></span><span></span><span></span><span></span><span></span>' +
-      "</div></div>" +
+      '<svg viewBox="0 0 88 108" aria-hidden="true">' +
+      '<g fill="none" stroke="#c6a36a" stroke-width="2.3" stroke-linecap="round">' +
+      '<path d="M27 50 20 16"/><path d="M34 52 31 8"/><path d="M44 52 45 5"/>' +
+      '<path d="M54 52 60 11"/><path d="M61 50 70 20"/>' +
+      "</g>" +
+      '<path d="M24 52v34c0 11 8.2 18 20 18s20-7 20-18V52" fill="#7a301c" stroke="#edd9b0" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="M32 64c1.5 16 5 28 12 28" fill="none" stroke="rgba(255,228,186,.45)" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<ellipse cx="44" cy="52" rx="20" ry="6.4" fill="#9a4630" stroke="#f4e4c4" stroke-width="1.3"/>' +
+      '<ellipse cx="44" cy="51.2" rx="11.5" ry="3" fill="#542014"/>' +
+      "</svg></div></div>" +
       '<div class="xam-actions">' +
       '<button type="button" class="cd-btn cd-btn--primary" id="xamShake">Lắc ống xăm</button>' +
       "</div>" +
