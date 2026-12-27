@@ -726,7 +726,185 @@
   }
 
 
+  function openMonthFromChart(
+    month
+  ) {
+
+    if (
+      !Number.isFinite(
+        month
+      )
+      ||
+      month < 1
+      ||
+      month > 12
+    ) {
+
+      return;
+
+    }
+
+
+    keepScrollY =
+      null;
+
+
+    const select =
+      document.getElementById(
+        "viewMonth"
+      );
+
+
+    if (
+      select
+      &&
+      String(
+        select.value
+      ) !== String(
+        month
+      )
+    ) {
+
+      select.value =
+        String(
+          month
+        );
+
+
+      select.dispatchEvent(
+        new Event(
+          "change",
+          {
+            bubbles: true
+          }
+        )
+      );
+
+    }
+
+
+    window.LuanMode?.setMode?.(
+      "luunguyet"
+    );
+
+
+    const panel =
+      document.getElementById(
+        "luanLuuNguyetPanel"
+      );
+
+
+    if (!panel) {
+
+      return;
+
+    }
+
+
+    document.body.classList.add(
+      "has-luan-scroll"
+    );
+
+
+    requestAnimationFrame(
+      () =>
+        panel.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        })
+    );
+
+  }
+
+
+  function onChartMonth(
+    event
+  ) {
+
+    const label =
+      event.target.closest(
+        ".palace-month"
+      );
+
+
+    if (!label) {
+
+      return;
+
+    }
+
+
+    const month =
+      Number(
+        label.dataset.month
+      );
+
+
+    if (
+      !Number.isFinite(
+        month
+      )
+    ) {
+
+      return;
+
+    }
+
+
+    event.preventDefault();
+
+    event.stopPropagation();
+
+
+    openMonthFromChart(
+      month
+    );
+
+  }
+
+
   function init() {
+
+    document.addEventListener(
+      "click",
+      onChartMonth,
+      true
+    );
+
+
+    document.addEventListener(
+      "keydown",
+      event => {
+
+        if (
+          event.key !== "Enter"
+          &&
+          event.key !== " "
+        ) {
+
+          return;
+
+        }
+
+
+        if (
+          !event.target.closest(
+            ".palace-month"
+          )
+        ) {
+
+          return;
+
+        }
+
+
+        onChartMonth(
+          event
+        );
+
+      }
+    );
+
 
     document.addEventListener(
       "tuvi:monthly-updated",

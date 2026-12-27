@@ -488,6 +488,20 @@
             `Th.${month}`;
 
 
+          label.title =
+            "Xem luận tháng âm này";
+
+
+          label.setAttribute(
+            "role",
+            "button"
+          );
+
+
+          label.tabIndex =
+            0;
+
+
           stack.appendChild(
             label
           );
@@ -958,6 +972,7 @@
         position: static;
 
         margin: 0;
+        padding: 1px 0 1px 4px;
 
         font-size: 10px;
         font-weight: 700;
@@ -967,6 +982,7 @@
         color: #111;
 
         white-space: nowrap;
+        cursor: pointer;
       }
 
       .palace-month.active-month {
