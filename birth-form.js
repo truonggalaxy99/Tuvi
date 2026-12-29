@@ -1473,7 +1473,8 @@
     lunar,
     solar,
     time,
-    gender
+    gender,
+    extra = {}
   ) {
 
     const canChi =
@@ -1489,39 +1490,18 @@
 
 
     /*
-       NPA1953: tháng nhuận
-       - ngày 1–15: kể tháng hiện
-       - từ ngày 16: kể tháng sau (dùng khi an Mệnh/sao)
+       Tháng nhuận an theo đúng số tháng đó.
+       Ngày 16 tháng 4 nhuận vẫn là tháng 4.
     */
 
-    let chartLunarMonth =
+    const chartLunarMonth =
       Number(
         lunar.month
       );
 
 
-    let npaLeapShift =
+    const npaLeapShift =
       false;
-
-
-    if (
-      lunar.leap
-      &&
-      Number(
-        lunar.day
-      ) >= 16
-    ) {
-
-      chartLunarMonth =
-        chartLunarMonth >= 12
-          ? 1
-          : chartLunarMonth + 1;
-
-
-      npaLeapShift =
-        true;
-
-    }
 
 
     /*
@@ -1619,7 +1599,164 @@
       gender,
       time,
       chartLunarMonth,
-      npaLeapShift
+      npaLeapShift,
+      earlyTy:
+        Boolean(
+          extra.earlyTy
+        )
+
+    };
+
+  }
+
+
+  function clockHour(
+    timeValue
+  ) {
+
+    let hour;
+
+
+    if (
+      timeValue &&
+      typeof timeValue ===
+      "object"
+    ) {
+
+      hour =
+        Number(
+          timeValue.hour ??
+          timeValue.hours ??
+          timeValue.h
+        );
+
+    }
+
+    else if (
+      typeof timeValue ===
+      "number"
+    ) {
+
+      hour =
+        timeValue;
+
+    }
+
+    else {
+
+      hour =
+        Number(
+          String(
+            timeValue ||
+            "00:00"
+          )
+            .split(":")[0]
+        );
+
+    }
+
+
+    if (
+      !Number.isFinite(
+        hour
+      )
+    ) {
+
+      return 0;
+
+    }
+
+
+    return mod(
+      Math.floor(
+        hour
+      ),
+      24
+    );
+
+  }
+
+
+  function nextSolarDate(
+    day,
+    month,
+    year
+  ) {
+
+    const date =
+      new Date(
+        year,
+        month - 1,
+        day
+      );
+
+
+    date.setDate(
+      date.getDate() + 1
+    );
+
+
+    return {
+
+      day:
+        date.getDate(),
+
+      month:
+        date.getMonth() + 1,
+
+      year:
+        date.getFullYear()
+
+    };
+
+  }
+
+
+  /*
+     23:00–23:59 là giờ Tý của ngày âm hôm sau.
+  */
+
+  function chartCalendar(
+    solar,
+    lunar,
+    time
+  ) {
+
+    if (
+      clockHour(
+        time
+      ) < 23
+    ) {
+
+      return {
+        solar,
+        lunar,
+        earlyTy: false
+      };
+
+    }
+
+
+    const next =
+      nextSolarDate(
+        solar.day,
+        solar.month,
+        solar.year
+      );
+
+
+    return {
+
+      solar: next,
+
+      lunar:
+        solarToLunar(
+          next.day,
+          next.month,
+          next.year
+        ),
+
+      earlyTy: true
 
     };
 
@@ -2269,6 +2406,11 @@
       }${leapText}/${
         state.lunar.year
       }
+      ${
+        state.earlyTy
+          ? "<br>23:00–23:59 tính sang ngày âm sau."
+          : ""
+      }
     `;
 
   }
@@ -2744,6 +2886,11 @@
       <div>Dương: ${solarText}</div>
       <div>Âm: ${lunarText}</div>
       <div>Giờ: ${hourText}</div>
+      ${
+        state.earlyTy
+          ? "<div>23:00–23:59 tính sang ngày âm sau.</div>"
+          : ""
+      }
     `;
 
   }
@@ -3341,12 +3488,32 @@
     }
 
 
+    const charted =
+      chartCalendar(
+        solar,
+        lunar,
+        time
+      );
+
+
+    solar =
+      charted.solar;
+
+
+    lunar =
+      charted.lunar;
+
+
     const state =
       applyBirthData(
         lunar,
         solar,
         time,
-        gender
+        gender,
+        {
+          earlyTy:
+            charted.earlyTy
+        }
       );
 
 
@@ -4145,6 +4312,8 @@
     getYearCanChi,
 
     timeToBranch,
+
+    chartCalendar,
 
     build:
       () =>
